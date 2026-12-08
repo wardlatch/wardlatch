@@ -259,15 +259,15 @@
       <span class="eyebrow rv"><i></i>For agents</span>
       <h2 class="rv d1" style="margin-top:18px">Hand your agent a key, not the keys.</h2>
       <p class="lede rv d2">Agents connect through the Wardlatch MCP server or the TypeScript SDK. They hold only their own agent key, leased by you. The owner key never leaves you.</p>
-      <div class="install soon rv d2">
+      <div class="install rv d2">
         <code><span>$</span> npx -y @wardlatch/mcp</code>
-        <span class="soon-pill">Soon</span>
+        <button class="copy" type="button" data-copy="npx -y @wardlatch/mcp" aria-label="Copy the MCP install command"><span>Copy</span></button>
       </div>
-      <div class="install soon rv d2">
+      <div class="install rv d2">
         <code><span>$</span> npm i @wardlatch/sdk</code>
-        <span class="soon-pill">Soon</span>
+        <button class="copy" type="button" data-copy="npm i @wardlatch/sdk" aria-label="Copy the SDK install command"><span>Copy</span></button>
       </div>
-      <p class="install-note rv d2">The contracts are deployed and verified. The MCP server and SDK packages go on npm soon; the config on the right is a preview.</p>
+      <p class="install-note rv d2">Both packages are on npm: <a href="https://www.npmjs.com/package/@wardlatch/mcp" target="_blank" rel="noopener">@wardlatch/mcp</a> and <a href="https://www.npmjs.com/package/@wardlatch/sdk" target="_blank" rel="noopener">@wardlatch/sdk</a>. They point at the verified mainnet contracts by default.</p>
       <div class="points rv d3">
         <div><i style="background:var(--cobalt)"></i>Works with any MCP client</div>
         <div><i style="background:var(--coral)"></i>Simulate a swap before it is sent</div>
