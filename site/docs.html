@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Wardlatch</title>
+<meta name="description" content="How Wardlatch works: the vault, the Gate, the post-quantum lock, timelock and exits, gas and exit tanks, agents and MCP, DCA, fees and $WRDL, contracts, and the risks.">
+<link rel="canonical" href="https://wardlatch.xyz/docs">
+<meta name="theme-color" content="#f6f5f1">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wardlatch">
+<meta property="og:url" content="https://wardlatch.xyz/docs">
+<meta property="og:title" content="Wardlatch docs">
+<meta property="og:description" content="The vault, the Gate, the post-quantum lock, agents and MCP, fees and $WRDL, contracts and risks. Everything in one page.">
+<meta property="og:image" content="https://wardlatch.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Wardlatch">
+<meta name="twitter:title" content="Wardlatch docs">
+<meta name="twitter:description" content="The vault, the Gate, the post-quantum lock, agents and MCP, fees and $WRDL, contracts and risks.">
+<meta name="twitter:image" content="https://wardlatch.xyz/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Wardlatch home"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch <span class="tag">Docs</span></a>
+      <ul id="navlinks">
+        <li><a href="index.html#modules">Modules</a></li>
+        <li><a href="index.html#agents">For agents</a></li>
+        <li><a href="index.html#token">Token</a></li>
+        <li><a href="docs.html" aria-current="page">Docs</a></li>
+        <li><span class="link-soon" title="The repository goes public soon. The verified contract source is already on Blockscout.">GitHub <b>soon</b></span></li>
+        <li class="only-m"><a href="app.html">Open the app</a></li>
+      </ul>
+      <div class="soc">
+        <a class="soc-btn" href="https://x.com/Wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2z"/></svg></a>
+        <a class="soc-btn tg" href="https://t.me/wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 4.3 18.9 19.04c-.23 1.02-.83 1.27-1.69.79l-4.66-3.43-2.25 2.16c-.25.25-.46.46-.94.46l.34-4.74 8.62-7.79c.37-.33-.08-.52-.58-.19L7.09 13.03l-4.59-1.43c-1-.31-1.02-1 .21-1.48L20.65 3.2c.83-.3 1.56.2 1.29 1.1z"/></svg></a>
+      </div>
+      <a class="btn blue sm" href="app.html">Open the app
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <header class="doc-hero">
+      <span class="eyebrow"><i></i>Docs &middot; Robinhood Chain &middot; id 4663</span>
+      <h1>How Wardlatch works.</h1>
+      <p class="lede">A vault you own, one Gate your agent must pass, and an optional post-quantum lock on every owner command. This page covers what is live today. Anything not described here is not live.</p>
+    </header>
+
+    <div class="docs">
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#vault">How a vault works</a></li>
+          <li><a href="#gate">The Gate</a></li>
+          <li><a href="#pq">Post-quantum lock</a></li>
+          <li><a href="#timelock">Timelock &amp; exits</a></li>
+          <li><a href="#tanks">Gas tank &amp; exit tank</a></li>
+          <li><a href="#agents">Agents &amp; MCP</a></li>
+          <li><a href="#dca">DCA</a></li>
+          <li><a href="#fees">Fees &amp; $WRDL</a></li>
+          <li><a href="#contracts">Contracts</a></li>
+          <li><a href="#security">Security &amp; risks</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ol>
+        <div class="toc-foot">
+          <a class="btn blue sm" href="app.html">Open the app</a>
+        </div>
+      </nav>
+
+      <article class="doc">
+
+        <!-- 01 OVERVIEW -->
+        <section id="overview">
+          <h2><span class="num">01</span>Overview</h2>
+          <p class="lead">Wardlatch ($WRDL) is a modular vault for AI agents on Robinhood Chain mainnet. You own the vault. Your agent gets a leased key that can only act inside the limits you set.</p>
+          <div class="kv">
+            <div><span class="mono">Your vault</span><b>Own contract</b><small>Small, non-upgradeable, cloned for you by an admin-less factory.</small></div>
+            <div><span class="mono">Agent actions</span><b>One Gate</b><small>No admin. Checks every action. Any failure reverts the batch.</small></div>
+            <div><span class="mono">Owner commands</span><b>ECDSA + HSS</b><small>Optional post-quantum lock, verified on chain.</small></div>
+            <div><span class="mono">Status</span><b>Unaudited</b><small>Deposit caps at launch. Start small.</small></div>
+          </div>
+          <p>There are three kinds of caller:</p>
+          <ul>
+            <li><b>You, the owner.</b> An ordinary wallet (EOA). You send owner commands to your vault: change settings, give or revoke agent leases, move funds. With the post-quantum lock on, each command also carries a hash-based signature.</li>
+            <li><b>Your agent.</b> A separate wallet with its own key. It never calls your vault directly. It asks the Gate to run an action, and the Gate checks it against your rules first.</li>
+            <li><b>Anyone.</b> Anyone can trigger a module that is due (for example a DCA step), or submit a command you signed (a relay). Neither lets them choose what happens: they can only make it happen on time.</li>
+          </ul>
+          <p>What is live at launch: the vault, the post-quantum lock, the Gate (agent leases, adapter and market allow-lists, spend caps per period, price floors), Uniswap v3 and v4 swaps including Pons pools, DCA, the gas tank and exit tank, the timelock, the exit address, emergency pause with a pauser, the deposit router, the fee splitter, the buyback burner, the MCP server and the TypeScript SDK.</p>
+          <div class="note cobalt"><span class="sign" aria-hidden="true">i</span><div><b>Coming soon, not live:</b> lending, yield vaults, liquidity, bridges, x402 payments, perps, sub-vaults, guardian recovery, a Chainlink price breaker, rebalance, auto-compound, recurring transfers and ERC-8004 agent identity. None of these exist on chain yet.</div></div>
+        </section>
+
+        <!-- 02 VAULT -->
+        <section id="vault">
+          <h2><span class="num">02</span>How a vault works</h2>
+          <p>Your vault is a <b>small, non-upgradeable vault contract</b> (<code>WardVault</code>). It is not a Safe and not a modular smart account standard: it is Wardlatch's own contract, kept small on purpose. The factory (<code>WardFactory</code>) deploys one implementation and then gives each user a minimal clone (EIP-1167) at an address you can know before it exists. The factory has no owner and nothing can be upgraded.</p>
+          <h3>Owner commands</h3>
+          <p>Every change is a batch of calls that you sign as the owner. The vault offers four ways in:</p>
+          <div class="dtable">
+            <div class="dr dh"><span>Function</span><span>What it does</span></div>
+            <div class="dr"><span><code>run(calls, pq)</code></span><span>Your own transaction runs a batch now. Blocked by the timelock unless the batch is an exit.</span></div>
+            <div class="dr"><span><code>schedule(hash, pq)</code></span><span>Queue a batch behind the timelock. Only possible when a delay is set.</span></div>
+            <div class="dr"><span><code>runScheduled(calls)</code></span><span>Run a queued batch once its delay has passed. Owner only.</span></div>
+            <div class="dr"><span><code>cancel(hash, pq)</code></span><span>Drop a queued batch before it runs.</span></div>
+            <div class="dr"><span><code>relay(calls, deadline, maxFee, sig, pq)</code></span><span>Anyone submits a batch you signed. The vault refunds their gas from its gas tank or exit tank.</span></div>
+          </div>
+          <p>Settings are not separate admin functions. They are calls from the vault to itself, placed inside a batch: <code>setOwner</code>, <code>setPqKey</code>, <code>unlockPq</code>, <code>setDelay</code> (up to 30 days), <code>setExitTo</code> and <code>setTank</code>. Agent rules live in the Gate and are set the same way: a batch with calls from your vault to the Gate.</p>
+          <p>Each owner command uses the next <b>nonce</b>, so a signed command can only run once. The only other caller the vault accepts is the Gate, through <code>gateExec</code>, after the Gate has checked the action.</p>
+          <h3>Getting funds in</h3>
+          <ul>
+            <li><b>Through the app</b> (deposit router): ETH, WETH or USDG. A 0.1% fee goes to the fee splitter. While the product is unaudited each vault has a cap per asset: <b>1 ETH, 1 WETH and 2,500 USDG</b> at launch.</li>
+            <li><b>Straight to the vault</b>: any wallet can send ETH or tokens to your vault address. No fee, and no router cap applies.</li>
+          </ul>
+          <p>Taking funds out is an owner command: an ETH or token transfer inside a <code>run</code> batch, or an exit to your exit address (see <a href="#timelock">Timelock &amp; exits</a>).</p>
+        </section>
+
+        <!-- 03 GATE -->
+        <section id="gate">
+          <h2><span class="num">03</span>The Gate</h2>
+          <p><code>WardGate</code> is the only way an agent or a module can move a vault's funds. It has no admin and cannot be upgraded. Each vault writes its own rules there. An agent sends a batch of actions with <code>execute(vault, actions)</code>; each action names an adapter and its data. The adapter turns that into an exact plan of calls, and the Gate checks it.</p>
+          <h3>Checks, in order</h3>
+          <p>First, the vault must not be paused and the caller must hold a live lease. Then the Gate checks every action in the batch:</p>
+          <ol class="steps gate-steps">
+            <li><div><span class="s-t">Agent lease</span><span class="s-d">The caller is an agent of this vault and its lease has not ended. For a module trigger, the module must be turned on instead.</span></div></li>
+            <li><div><span class="s-t">Adapter</span><span class="s-d">This agent (or module) is allowed to use this adapter.</span></div></li>
+            <li><div><span class="s-t">Market</span><span class="s-d">The pool the plan uses is on the vault's market list for that adapter.</span></div></li>
+            <li><div><span class="s-t">Plan rules and forbidden targets</span><span class="s-d">Every call matches the adapter's own call rules. Calls to the vault, the Gate, the factory, any other vault or an empty address are refused. ETH and token approvals must be for tokens the plan declares.</span></div></li>
+            <li><div><span class="s-t">Run</span><span class="s-d">The Gate runs the calls through your vault and measures each declared token's balance before and after.</span></div></li>
+            <li><div><span class="s-t">Caps on every token that left</span><span class="s-d">Each token that went down is charged to this actor's cap for that token and period. A token without a cap cannot leave at all (fail-closed).</span></div></li>
+            <li><div><span class="s-t">Price floor on swaps</span><span class="s-d">What came back must meet the vault's minimum rate for that pair. A swap pair without a floor is refused.</span></div></li>
+            <li><div><span class="s-t">Approvals back to zero</span><span class="s-d">Any token or Permit2 approval made during the action must be used up or reset by the end.</span></div></li>
+          </ol>
+          <div class="note coral"><span class="sign" aria-hidden="true">!</span><div><b>All or nothing.</b> If any check fails for any action, the whole batch reverts. Nothing half-runs, and nothing leaves the vault.</div></div>
+          <h3>The rules you set</h3>
+          <div class="dtable">
+            <div class="dr dh"><span>Gate setting</span><span>Meaning</span></div>
+            <div class="dr"><span><code>setAgent(agent, until)</code></span><span>Give an agent key access until a time (its lease). <code>revokeAgent(agent)</code> ends it at once.</span></div>
+            <div class="dr"><span><code>setAdapter(actor, adapter, on)</code></span><span>Which adapters each agent or module may use.</span></div>
+            <div class="dr"><span><code>setMarket(adapter, market, on)</code></span><span>Which pools an adapter may touch for this vault.</span></div>
+            <div class="dr"><span><code>setCap(actor, token, limit, period)</code></span><span>Most an actor may spend of a token per period, in seconds. Setting it restarts the window.</span></div>
+            <div class="dr"><span><code>setMinRate(tokenIn, tokenOut, rate)</code></span><span>Worst accepted price: raw <code>tokenOut</code> received per 10<sup>36</sup> raw <code>tokenIn</code> spent.</span></div>
+            <div class="dr"><span><code>setModule(module, on, state)</code></span><span>Turn an automation module on or off and store its settings.</span></div>
+            <div class="dr"><span><code>setPauser(p)</code>, <code>pause()</code>, <code>unpause()</code></span><span>Pause all agent and module activity. The pauser you pick can call <code>pauseFor(vault)</code> to stop, never to start.</span></div>
+          </div>
+          <h3>Price floor example</h3>
+          <p>To accept at least 2,000 USDG for 1 ETH: ETH has 18 decimals and USDG has 6, so 1 ETH is 10<sup>18</sup> raw and 2,000 USDG is 2&times;10<sup>9</sup> raw. The rate is 2&times;10<sup>9</sup> &times; 10<sup>36</sup> / 10<sup>18</sup> = <code>2000000000000000000000000000</code> (2&times;10<sup>27</sup>). The app works this out for you from a plain price.</p>
+          <p>Remember that the floor is the worst price you accept, not a target. If you set it far below the market, the agent can trade at a bad price up to that floor. Keep it close, and update it when prices move.</p>
+        </section>
+
+        <!-- 04 PQ -->
+        <section id="pq">
+          <h2><span class="num">04</span>Post-quantum lock</h2>
+          <p>With the lock on, every owner command needs two signatures: your wallet's normal ECDSA signature (your own transaction, or an EIP-191 signature for a relay) and a hash-based <b>HSS</b> signature that the vault checks on chain. A stolen wallet key, or one broken by a future quantum computer, is not enough on its own. The lock is optional: you can create a vault with it, turn it on later, or turn it off.</p>
+          <div class="kv">
+            <div><span class="mono">Scheme</span><b>HSS / LMS</b><small>RFC 8554, NIST SP 800-208</small></div>
+            <div><span class="mono">Commands per key</span><b>1,048,576</b><small>2 levels &times; 2<sup>10</sup></small></div>
+            <div><span class="mono">Signature</span><b>5,076 bytes</b><small>verified on chain</small></div>
+            <div><span class="mono">Gas</span><b>&asymp; 600k</b><small>per verified command</small></div>
+          </div>
+          <p>Parameters: two levels of <code>LMS_SHA256_M32_H10</code> with <code>LMOTS_SHA256_N32_W4</code>. The on-chain verifier and the browser signer are checked against the RFC 8554 test vectors.</p>
+          <h3>Your 24-word phrase</h3>
+          <p>The key comes from a 24-word phrase made in your browser. It is not sent anywhere and not stored on a server. Building the first key tree takes about a million SHA-256 hashes, a few seconds in a background worker. Each new block of 1,024 signatures builds another tree the same way.</p>
+          <h3>Indices: each one only once</h3>
+          <p>LMS is a one-time signature scheme under the hood: every command uses a new <b>index</b>, and an index must never sign two different messages. The vault stores the next unused index (<code>pqNext</code>) and rejects any older one. The app uses the higher of <code>pqNext</code> and its own saved counter, and saves the index <b>before</b> it sends.</p>
+          <div class="note"><span class="sign" aria-hidden="true">!</span><div><b>Sign from one place at a time.</b> If two devices sign different commands with the same phrase before either reaches the chain, they can pick the same index. Finish one command, let it land, then use the other device.</div></div>
+          <h3>Rotation reserve</h3>
+          <p>The last 1,024 indices of a key can only be used to rotate to a new key (<code>setPqKey</code>). So even a nearly used-up key can always move to a fresh one. A new key starts again at index 0, and an old key root can never be reused.</p>
+          <h3>What the signature covers</h3>
+          <div class="code">
+            <div class="code-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="fname">owner digest</span>
+              <button class="copy" type="button" data-copy-from="active"><span>Copy</span></button></div>
+<pre>d = keccak256(abi.encode(
+      keccak256(<span class="tk-s">"Wardlatch.v1"</span>), chainid, vault, kind, nonce, payload))
+
+<span class="tk-c">kind 1  run       payload = keccak256(abi.encode(calls))</span>
+<span class="tk-c">kind 2  schedule  payload = callsHash</span>
+<span class="tk-c">kind 3  cancel    payload = callsHash</span>
+<span class="tk-c">kind 4  relay     payload = keccak256(abi.encode(callsHash, deadline, maxFee))</span></pre>
+          </div>
+          <p>HSS signs the 32 raw bytes of <code>d</code>. Because it includes the chain id, the vault address and the nonce, a signature cannot be replayed on another vault, another chain or a second time.</p>
+          <h3>What to back up</h3>
+          <ul>
+            <li><b>The 24-word phrase</b>, offline. With the lock on, every owner command needs it, including exits. Lose it and you can no longer change settings or move funds as the owner.</li>
+            <li><b>Your owner wallet.</b> The phrase alone is not enough either: both signatures are needed.</li>
+            <li>Nothing else. The key id, root and next index are stored on chain in your vault.</li>
+          </ul>
+        </section>
+
+        <!-- 05 TIMELOCK -->
+        <section id="timelock">
+          <h2><span class="num">05</span>Timelock, exit address and exits</h2>
+          <p>Set a delay with <code>setDelay</code>, up to 30 days. With a delay above zero, <code>run</code> only accepts <b>exit</b> batches right away. Everything else must be queued with <code>schedule(hash)</code> and can run with <code>runScheduled(calls)</code> once the delay has passed. You can <code>cancel(hash)</code> a queued batch at any time before then.</p>
+          <h3>What counts as an exit</h3>
+          <p>An exit can only narrow what can happen. A batch is an exit when every call in it is one of:</p>
+          <ul>
+            <li><code>pause()</code> on the Gate, which stops all agent and module activity.</li>
+            <li><code>revokeAgent(agent)</code> on the Gate.</li>
+            <li>Sending ETH to your exit address (no call data).</li>
+            <li>An ERC-20 <code>transfer(exitTo, amount)</code> to your exit address.</li>
+          </ul>
+          <p>Exits skip the timelock, and when relayed they are paid from the exit tank. Set your exit address with <code>setExitTo</code> before you need it. With a delay on, changing it goes through the timelock like any other setting, so nobody can quietly redirect your exits.</p>
+          <div class="note mint"><span class="sign" aria-hidden="true">&#10003;</span><div><b>Why it helps.</b> If a command you did not mean to send is queued (for example from a compromised device), you have the whole delay to cancel it, pause the Gate, or move funds to your exit address. Queuing and cancelling need the same signatures as any owner command.</div></div>
+        </section>
+
+        <!-- 06 TANKS -->
+        <section id="tanks">
+          <h2><span class="num">06</span>Gas tank and exit tank</h2>
+          <p>Sometimes you cannot, or would rather not, send a transaction from your owner wallet: it has no ETH, or you are on another device. With <code>relay</code>, you only sign; anyone can submit the batch and the vault refunds their gas from its own ETH.</p>
+          <ul>
+            <li>The tanks are <b>limits</b> on those refunds, not separate balances. Each has a most-per-command (<code>perOp</code>) and a most-per-UTC-day (<code>perDay</code>). Set them with <code>setTank(exit, perOp, perDay)</code>. A tank with <code>perOp = 0</code> is off.</li>
+            <li><b>Exit tank</b> pays for relayed exits. <b>Gas tank</b> pays for every other relayed command.</li>
+            <li>You choose the <code>deadline</code> and the <code>maxFee</code> when you sign. The refund is the gas actually used, at most <code>maxFee</code>.</li>
+            <li>A relayed batch can send ETH only to your exit address. The timelock rules are the same as for <code>run</code>.</li>
+          </ul>
+          <p>Keep a small exit tank on. It means that even if your owner wallet has no gas, someone can always submit your signed exit.</p>
+          <p>Note that agents do not use the tanks. An agent pays the gas for its own <code>execute</code> calls from its own wallet.</p>
+        </section>
+
+        <!-- 07 AGENTS -->
+        <section id="agents">
+          <h2><span class="num">07</span>Agents and MCP</h2>
+          <p>Agents connect through the Wardlatch MCP server (<code>@wardlatch/mcp</code>) or the TypeScript SDK (<code>@wardlatch/sdk</code>). The contracts are deployed and source-verified; both packages go on npm soon, and until then the steps below are a preview. The agent holds only its own key. It cannot sign owner commands.</p>
+          <h3>Set up an agent</h3>
+          <ol class="steps">
+            <li><div><span class="s-t">Create your vault</span><span class="s-d">In the app, with your owner wallet. Turn on the post-quantum lock if you want it.</span></div></li>
+            <li><div><span class="s-t">Make a fresh wallet for the agent</span><span class="s-d">Use a new key that holds nothing else. Send it a little ETH: it pays its own gas.</span></div></li>
+            <li><div><span class="s-t">Give it a lease and limits</span><span class="s-d">In one owner command: a lease end date, the Uniswap adapter, the pools it may use, a cap for every token it may spend, and a price floor for every pair.</span></div></li>
+            <li><div><span class="s-t">Save the agent key to a file</span><span class="s-d">A file that holds only the agent's private key (hex), readable only on the agent's machine. Never put the owner key here.</span></div></li>
+            <li><div><span class="s-t">Add the server to your MCP client</span><span class="s-d">Use the config below, with your vault address and the key file path.</span></div></li>
+            <li><div><span class="s-t">Start with a check</span><span class="s-d">Ask the agent to call <code>ward_permissions</code>, then <code>ward_simulate</code> before its first swap.</span></div></li>
+          </ol>
+          <div class="code">
+            <div class="code-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="fname">mcp.json</span>
+              <button class="copy" type="button" data-copy-from="active"><span>Copy</span></button></div>
+<pre>{
+  <span class="tk-k">"mcpServers"</span>: {
+    <span class="tk-k">"wardlatch"</span>: {
+      <span class="tk-k">"command"</span>: <span class="tk-s">"npx"</span>,
+      <span class="tk-k">"args"</span>: [<span class="tk-s">"-y"</span>, <span class="tk-s">"@wardlatch/mcp"</span>],
+      <span class="tk-k">"env"</span>: {
+        <span class="tk-k">"WARD_VAULT"</span>: <span class="tk-s">"0xYourVault"</span>,
+        <span class="tk-k">"WARD_AGENT_KEY_FILE"</span>: <span class="tk-s">"/path/to/agent.key"</span>,
+        <span class="tk-k">"WARD_RPC_URL"</span>: <span class="tk-s">"https://rpc.mainnet.chain.robinhood.com"</span>
+      }
+    }
+  }
+}</pre>
+          </div>
+          <h3>Environment variables</h3>
+          <div class="dtable">
+            <div class="dr dh"><span>Variable</span><span>Meaning</span></div>
+            <div class="dr"><span><code>WARD_VAULT</code></span><span>Your vault address. Required.</span></div>
+            <div class="dr"><span><code>WARD_AGENT_KEY_FILE</code></span><span>Path to the file with the agent's private key. Required for any action that sends a transaction.</span></div>
+            <div class="dr"><span><code>WARD_RPC_URL</code></span><span>Robinhood Chain RPC endpoint. Defaults to the public mainnet RPC.</span></div>
+          </div>
+          <h3>Tools</h3>
+          <div class="dtable">
+            <div class="dr dh"><span>Tool</span><span>What it does</span></div>
+            <div class="dr"><span><code>ward_permissions</code></span><span>What this agent may do right now: lease, pause state, allowed adapter and pools, cap per token (limit, used, left, reset) and price floors. Read this first.</span></div>
+            <div class="dr"><span><code>ward_vault</code></span><span>Vault status: owner, paused, post-quantum lock, timelock delay, exit address and balances.</span></div>
+            <div class="dr"><span><code>ward_balances</code></span><span>Token balances held by the vault.</span></div>
+            <div class="dr"><span><code>ward_simulate</code></span><span>Dry run of a swap through the Gate. Says whether it would pass and, if not, why. Sends nothing.</span></div>
+            <div class="dr"><span><code>ward_swap</code></span><span>Swap through the Gate on a Uniswap v3 pool or a Pons token's v4 pool. Simulates first and refuses if the Gate would reject it. Output goes back to the vault.</span></div>
+            <div class="dr"><span><code>ward_trigger</code></span><span>Trigger a module that is due, such as a DCA step. Simulates first.</span></div>
+          </div>
+          <h3>If something goes wrong</h3>
+          <p>If the agent key leaks or the agent misbehaves, send an exit: <code>revokeAgent</code> or <code>pause()</code>. Both skip the timelock. Until then, the damage is bounded by the caps, pools, price floors and lease you set.</p>
+        </section>
+
+        <!-- 08 DCA -->
+        <section id="dca">
+          <h2><span class="num">08</span>DCA</h2>
+          <p>The DCA module buys on a schedule. You store one swap and a rhythm in the Gate; anyone can trigger a run when it is due, with <code>gate.trigger(vault, dcaModule)</code> or the <code>ward_trigger</code> tool.</p>
+          <div class="dtable">
+            <div class="dr dh"><span>Setting</span><span>Meaning</span></div>
+            <div class="dr"><span><code>adapter</code>, <code>data</code></span><span>The swap to repeat, for example the Uniswap adapter with a fixed amount in.</span></div>
+            <div class="dr"><span><code>interval</code></span><span>Seconds between runs. Each run sets the next one to now + interval.</span></div>
+            <div class="dr"><span><code>nextAt</code></span><span>The earliest time of the next run.</span></div>
+            <div class="dr"><span><code>runsLeft</code></span><span>How many runs remain. At zero the module stops.</span></div>
+          </div>
+          <p>The module is its own actor in the Gate. It needs its own adapter permission (<code>setAdapter(dcaModule, adapter, true)</code>) and its own caps, and the vault's market list and price floor apply to it. Whoever triggers it can only make it run on time, never differently: a run that breaks a cap or the price floor reverts like any other action.</p>
+        </section>
+
+        <!-- 09 FEES -->
+        <section id="fees">
+          <h2><span class="num">09</span>Fees and $WRDL</h2>
+          <div class="kv">
+            <div><span class="mono">Supply</span><b>1,000,000,000</b><small>Fixed. No mint.</small></div>
+            <div><span class="mono">Owner</span><b>None</b><small>Standard Pons token.</small></div>
+            <div><span class="mono">Launches on</span><b>Pons</b><small>Robinhood Chain</small></div>
+            <div><span class="mono">Contract</span><b>At launch</b><small>Only trust the address posted on wardlatch.xyz.</small></div>
+          </div>
+          <h3>Where the fee comes from</h3>
+          <p>Deposits made through the app's deposit router pay <b>0.1%</b>, taken in the asset you deposit. The router can never charge more than <b>0.5%</b>: that ceiling is in the contract. Lowering the fee applies at once; raising it must be announced and only applies after <b>7 days' notice</b>. Deposits sent straight to a vault pay no fee. Agent actions and owner commands pay no Wardlatch fee.</p>
+          <h3>Where it goes</h3>
+          <ol class="steps">
+            <li><div><span class="s-t">Fee splitter</span><span class="s-d">Collects the fees. Anyone can call <code>distribute(token)</code> to push them out.</span></div></li>
+            <li><div><span class="s-t">70% to buyback and burn</span><span class="s-d">The buyback burner buys $WRDL in its Pons pool and sends it to the dead address. It can also swap fee tokens to ETH first. It cannot send funds anywhere else.</span></div></li>
+            <li><div><span class="s-t">30% to post-quantum research</span><span class="s-d">Sent to the research vault, itself a Wardlatch vault.</span></div></li>
+          </ol>
+          <p>The burner address is set in the splitter once, after $WRDL launches, and can never change. Until then, fees wait in the splitter and nothing is split, so the 70/30 split stays exact. The burn counter on the home page stays at 0 until the first burn.</p>
+        </section>
+
+        <!-- 10 CONTRACTS -->
+        <section id="contracts">
+          <h2><span class="num">10</span>Contracts</h2>
+          <p>Wardlatch contracts on Robinhood Chain mainnet (chain id 4663). Every address below is source-verified on Blockscout. The buyback burner is deployed after $WRDL launches, so it reads &ldquo;pending deploy&rdquo; until then.</p>
+          <div class="table" data-contracts>
+            <div class="trow th"><span></span><span>Contract</span><span>What it does</span><span>Address</span></div>
+            <div class="trow"><span class="sw" style="--sc:var(--ink)"></span><div class="nm">Loading&hellip;</div><div class="ds">Reading the contract list.</div><span class="pill"><i></i>loading</span></div>
+          </div>
+          <h3>External contracts we rely on</h3>
+          <div class="dtable">
+            <div class="dr dh"><span>Contract</span><span>Address</span></div>
+            <div class="dr"><span><b>Uniswap Universal Router</b> (the router Pons uses)</span><span><a href="https://robinhoodchain.blockscout.com/address/0x8876789976dEcBfCbBbe364623C63652db8C0904" target="_blank" rel="noopener"><code>0x8876789976dEcBfCbBbe364623C63652db8C0904</code></a></span></div>
+            <div class="dr"><span><b>Permit2</b></span><span><a href="https://robinhoodchain.blockscout.com/address/0x000000000022D473030F116dDEE9F6B43aC78BA3" target="_blank" rel="noopener"><code>0x000000000022D473030F116dDEE9F6B43aC78BA3</code></a></span></div>
+            <div class="dr"><span><b>WETH</b></span><span><a href="https://robinhoodchain.blockscout.com/address/0x0bd7d308f8e1639fab988df18a8011f41eacad73" target="_blank" rel="noopener"><code>0x0bd7d308f8e1639fab988df18a8011f41eacad73</code></a></span></div>
+            <div class="dr"><span><b>USDG</b> (6 decimals)</span><span><a href="https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" target="_blank" rel="noopener"><code>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</code></a></span></div>
+            <div class="dr"><span><b>Pons factory</b></span><span><a href="https://robinhoodchain.blockscout.com/address/0x134216dE473810945cD63d6c874e7a5c42E64ced" target="_blank" rel="noopener"><code>0x134216dE473810945cD63d6c874e7a5c42E64ced</code></a></span></div>
+          </div>
+        </section>
+
+        <!-- 11 SECURITY -->
+        <section id="security">
+          <h2><span class="num">11</span>Security and risks</h2>
+          <div class="note coral"><span class="sign" aria-hidden="true">!</span><div><b>Wardlatch is unaudited.</b> The contracts have unit tests and tests on a fork of Robinhood Chain mainnet, but no outside firm has reviewed them. Bugs can lose funds. Start small, and only deposit what you can afford to lose.</div></div>
+          <h3>Deposit caps</h3>
+          <p>While unaudited, the deposit router accepts at most <b>1 ETH, 1 WETH and 2,500 USDG</b> per vault. The router's operator can change these caps. Funds sent straight to a vault are not capped by the router, and the same risks apply to them.</p>
+          <h3>Trust assumptions</h3>
+          <ul>
+            <li><b>Your owner keys.</b> Whoever holds your owner wallet (and, with the lock on, your 24-word phrase) controls your vault. There is no recovery yet: guardian recovery is coming soon, not live. Lose the keys and the funds are stuck.</li>
+            <li><b>External contracts.</b> Swaps go through the Uniswap Universal Router and Permit2, and ETH is wrapped as WETH. These are not Wardlatch contracts. A bug or problem in them, or in a pool you allow, could affect your swaps.</li>
+            <li><b>Your agent key.</b> It is an ordinary ECDSA key. If it leaks, an attacker can act like your agent until you revoke it, within the caps, pools, price floors and lease you set. Keep limits tight.</li>
+            <li><b>Your price floors.</b> The Gate enforces the floor you set, not a fair price. A loose floor allows bad fills up to that floor.</li>
+            <li><b>Operators outside your vault.</b> The deposit router's operator can lower the fee at once, raise it with 7 days' notice up to 0.5%, and set deposit caps. The buyback burner's keeper decides when to buy and burn and the minimum it accepts, but cannot send funds anywhere else. The splitter's burner address is set once. None of them can touch a vault.</li>
+            <li><b>No admin over vaults.</b> The factory, Gate, vault, Uniswap adapter and DCA module have no owner and cannot be upgraded. That also means bugs cannot be patched in place: a fix would be a new deployment that you choose to move to.</li>
+            <li><b>The chain.</b> Wardlatch runs on Robinhood Chain. Its availability and its RPC are outside our control.</li>
+          </ul>
+          <h3>Good habits</h3>
+          <ul>
+            <li>Set an exit address and a small exit tank on day one.</li>
+            <li>Give agents short leases and small caps, and widen them slowly.</li>
+            <li>Pick a pauser: a second wallet or a watcher that can stop the Gate but never start it.</li>
+            <li>Consider a timelock once your setup is stable.</li>
+          </ul>
+        </section>
+
+        <!-- 12 FAQ -->
+        <section id="faq">
+          <h2><span class="num">12</span>FAQ</h2>
+          <div class="faq">
+            <details><summary>Is my vault a Safe or a modular smart account?</summary><div><p>No. It is Wardlatch's own small, non-upgradeable vault contract, cloned for you by an admin-less factory. The &ldquo;modules&rdquo; are rules, adapters and automation you allow in the Gate.</p></div></details>
+            <details><summary>Can the Wardlatch team move my funds?</summary><div><p>No. There is no admin over vaults or the Gate, and nothing can be upgraded. Only your owner key (plus your phrase when the lock is on) can send owner commands, and only the Gate can run agent actions, inside your rules.</p></div></details>
+            <details><summary>What if I lose my 24-word phrase?</summary><div><p>With the lock on, every owner command needs it, exits included. Without it you can no longer change settings or move funds as the owner. Your agent can still act inside its existing limits until its lease ends. Back the phrase up offline.</p></div></details>
+            <details><summary>Can I turn the post-quantum lock off?</summary><div><p>Yes. <code>unlockPq</code> turns it off; it is itself an owner command, so it needs a valid post-quantum signature while the lock is on. You can turn it back on later with a new key.</p></div></details>
+            <details><summary>Who pays gas?</summary><div><p>You pay for your own owner transactions, or the vault refunds a relayer from its gas tank or exit tank. Your agent pays for its own actions from its own wallet. Whoever triggers a due module pays for that trigger.</p></div></details>
+            <details><summary>Is there a fee on direct deposits?</summary><div><p>No. Only deposits made through the app's deposit router pay the 0.1% fee. Sending ETH or tokens straight to your vault address pays nothing.</p></div></details>
+            <details><summary>Which tokens and pools can my agent trade?</summary><div><p>The deposit router accepts ETH, WETH and USDG at launch. Your vault can hold any token. The agent can swap on any Uniswap v3 pool or v4 pool (including Pons pools) that you allow, as long as each token it spends has a cap and each pair has a price floor.</p></div></details>
+            <details><summary>What happens when a lease ends?</summary><div><p>The Gate rejects the agent's key from that second on. Give it a new lease with <code>setAgent</code> if you want it back.</p></div></details>
+            <details><summary>When will lending, bridges and the rest arrive?</summary><div><p>They are listed as coming soon and are not live. We will only mark a module live once it is deployed. Until then, nothing in your vault can use them.</p></div></details>
+          </div>
+        </section>
+
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch</a>
+        <p>A post-quantum modular vault for AI agents on Robinhood Chain. Your agent runs the money. You hold the latch.</p>
+      </div>
+      <div><h5>Product</h5><ul><li><a href="index.html#modules">Modules</a></li><li><a href="#gate">The Gate</a></li><li><a href="#pq">Post-quantum lock</a></li><li><a href="app.html">Open the app</a></li></ul></div>
+      <div><h5>Build</h5><ul><li><a href="#agents">MCP server</a></li><li><a href="#contracts">Contracts</a></li><li><a href="#security">Security</a></li><li><span class="link-soon" title="The repository goes public soon. The verified contract source is already on Blockscout.">GitHub <b>soon</b></span></li></ul></div>
+      <div><h5>$WRDL</h5><ul><li><a href="#fees">Fees &amp; burns</a></li><li><a href="index.html#token">Token</a></li><li><a href="https://x.com/Wardlatch" target="_blank" rel="noopener">X</a></li><li><a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a></li></ul></div>
+    </div>
+    <div class="legal"><span>&copy; 2026 Wardlatch. Unaudited software. Use at your own risk.</span><span>Chain 4663 &middot; Robinhood Chain</span></div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

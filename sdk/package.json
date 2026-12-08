@@ -1,0 +1,51 @@
+{
+  "name": "@wardlatch/sdk",
+  "version": "0.1.0",
+  "description": "Agent-side SDK for Wardlatch vaults on Robinhood Chain: read the owner's limits, encode Uniswap v3/v4 (Pons) swaps, simulate and execute through the WardGate. Unaudited.",
+  "keywords": [
+    "wardlatch",
+    "ai-agent",
+    "vault",
+    "robinhood-chain",
+    "uniswap",
+    "post-quantum",
+    "ethers"
+  ],
+  "homepage": "https://wardlatch.xyz",
+  "bugs": {
+    "url": "https://github.com/wardlatch/wardlatch/issues"
+  },
+  "author": "Wardlatch (https://wardlatch.xyz)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wardlatch/wardlatch.git",
+    "directory": "sdk"
+  },
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "require": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./abi.json": "./src/abi.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "test": "node test/basic.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "@wardlatch/mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets an AI agent trade from a Wardlatch vault, only inside the limits the vault owner set in the WardGate. Unaudited.",
+  "keywords": [
+    "wardlatch",
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "vault",
+    "robinhood-chain",
+    "uniswap"
+  ],
+  "homepage": "https://wardlatch.xyz",
+  "bugs": {
+    "url": "https://github.com/wardlatch/wardlatch/issues"
+  },
+  "author": "Wardlatch (https://wardlatch.xyz)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wardlatch/wardlatch.git",
+    "directory": "mcp"
+  },
+  "type": "module",
+  "main": "./src/server.js",
+  "bin": {
+    "wardlatch-mcp": "./bin/wardlatch-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "abi.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node bin/wardlatch-mcp.js",
+    "test:e2e": "node test/e2e.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@wardlatch/sdk": "^0.1.0",
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "zod": "^3.25.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

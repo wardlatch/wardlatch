@@ -1,0 +1,24 @@
+{
+  "name": "wardlatch-chain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wardlatch contracts: vault, Gate, LMS/HSS post-quantum lock, deposit router, fee splitter, buyback burner, adapters. Unaudited.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:fork": "hardhat test test/fork/uniswap.fork.js",
+    "node:fork": "hardhat node --port 8575",
+    "deploy:local": "hardhat run scripts/deploy.js --network local",
+    "deploy:mainnet": "hardhat run scripts/deploy.js --network mainnet",
+    "burner:mainnet": "hardhat run scripts/deploy-burner.js --network mainnet",
+    "verify:mainnet": "hardhat run scripts/verify.js --network mainnet",
+    "config": "node scripts/export-abi.js && node scripts/write-config.js",
+    "config:prod": "node scripts/export-abi.js && node scripts/write-config.js --prod"
+  },
+  "devDependencies": {
+    "@noble/hashes": "^1.8.0",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "@openzeppelin/contracts": "^5.6.1",
+    "hardhat": "^2.29.2"
+  }
+}

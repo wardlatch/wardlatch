@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardlatch: the post-quantum modular vault for AI agents</title>
+<meta name="description" content="Wardlatch is a small, non-upgradeable vault for AI agents on Robinhood Chain. Your agent acts only inside the limits you set, every action passes one admin-less Gate, and owner commands can carry a post-quantum signature.">
+<link rel="canonical" href="https://wardlatch.xyz/">
+<meta name="theme-color" content="#f6f5f1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wardlatch">
+<meta property="og:url" content="https://wardlatch.xyz/">
+<meta property="og:title" content="Wardlatch: the post-quantum modular vault for AI agents">
+<meta property="og:description" content="Your agent runs the vault. You hold the latch. Leases, caps, price floors and one admin-less Gate, with an optional post-quantum lock on every owner command. Robinhood Chain.">
+<meta property="og:image" content="https://wardlatch.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wardlatch: a cartridge-rack vault for AI agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Wardlatch">
+<meta name="twitter:title" content="Wardlatch: the post-quantum modular vault for AI agents">
+<meta name="twitter:description" content="Your agent runs the vault. You hold the latch. One admin-less Gate, spend caps, price floors and an optional post-quantum lock. Robinhood Chain.">
+<meta name="twitter:image" content="https://wardlatch.xyz/og.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#top" aria-label="Wardlatch home"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch</a>
+      <ul id="navlinks">
+        <li><a href="#modules">Modules</a></li>
+        <li><a href="#agents">For agents</a></li>
+        <li><a href="#token">Token</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><span class="link-soon" title="The repository goes public soon. The verified contract source is already on Blockscout.">GitHub <b>soon</b></span></li>
+        <li class="only-m"><a href="app.html">Open the app</a></li>
+      </ul>
+      <div class="soc">
+        <a class="soc-btn" href="https://x.com/Wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2z"/></svg></a>
+        <a class="soc-btn tg" href="https://t.me/wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 4.3 18.9 19.04c-.23 1.02-.83 1.27-1.69.79l-4.66-3.43-2.25 2.16c-.25.25-.46.46-.94.46l.34-4.74 8.62-7.79c.37-.33-.08-.52-.58-.19L7.09 13.03l-4.59-1.43c-1-.31-1.02-1 .21-1.48L20.65 3.2c.83-.3 1.56.2 1.29 1.1z"/></svg></a>
+      </div>
+      <a class="btn blue sm" href="app.html">Open the app
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div id="top"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rv"><i></i>Robinhood Chain &middot; id 4663</span>
+      <h1 class="rv d1">Your agent runs the vault. <span class="hl">You hold</span> the latch.</h1>
+      <p class="lede rv d2">Wardlatch is a small, non-upgradeable vault contract for AI agents. Plug in what your agent may do, pull out what it may not, and never move a coin to change your mind. Every agent action passes one admin-less Gate. Every owner command can carry a post-quantum signature.</p>
+      <div class="ctas rv d3">
+        <a class="btn blue" href="app.html">Open the app
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn light" href="#agents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>Connect an agent</a>
+      </div>
+      <div class="tokenbox rv d3" role="group" aria-label="Token">
+        <div class="tb-cell"><span class="mono">Ticker</span><b>$WRDL</b></div>
+        <div class="tb-cell tb-ca"><span class="mono">Contract address</span><b class="tb-soon" id="heroCa">Coming soon</b></div>
+        <button class="tb-copy" id="heroCaCopy" type="button" disabled title="The contract address is posted here, on x.com/Wardlatch and t.me/wardlatch at launch">Copy CA</button>
+      </div>
+      <p class="tb-hint rv d3">Not launched yet. Only trust the contract address posted on this site , on <a href="https://x.com/Wardlatch" target="_blank" rel="noopener">@Wardlatch</a> and in <a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a>.</p>
+      <div class="chips rv d3">
+        <span class="chip"><b>Own vault</b> &middot; no admin, no upgrade</span>
+        <span class="chip"><b>HSS/LMS</b> &middot; RFC 8554</span>
+        <span class="chip"><b>MCP</b> + TypeScript SDK</span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" role="group" aria-label="Interactive vault rack. Press a cartridge to pull it out or plug it back in.">
+      <span class="stage-tip" aria-hidden="true">click a cartridge &darr;</span>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="stage-scale">
+        <div class="rack" id="rack">
+          <div class="face shell-back"></div>
+          <div class="face wall-l"></div>
+          <div class="face wall-r"></div>
+          <div class="face wall-t"></div>
+          <div class="face wall-b"></div>
+          <div class="bay" id="bay"></div>
+          <div class="face frame"></div>
+          <div class="face top-plate">
+            <div class="screen" aria-live="polite"><span class="s1">VAULT 01 &middot; 0x&hellip;WRDL</span><span class="s2" id="screenMsg">6 modules latched &middot; funds in place<span class="cur"></span></span></div>
+            <div class="pq-badge"><span class="led blink"></span>PQ LOCK</div>
+          </div>
+          <div class="face bot-plate">
+            <div class="vents"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="brandplate"><b>WARDLATCH</b>MODEL LW-1 &middot; 4663</div>
+          </div>
+          <div class="fob" aria-hidden="true"><div class="ring"></div><div class="body">AGENT<br>KEY<div class="btnk"><i></i></div><div class="lease">LEASED</div></div></div>
+        </div>
+      </div>
+      <div class="stage-caption">
+        <span class="chip"><span class="dot" id="capDot"></span><span id="capText">Auto demo: plugging modules in and out</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAN / CANNOT -->
+<section id="limits" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow rv"><i></i>Owner-set limits</span>
+      <h2 class="rv d1">The agent runs the money.<br>You set every limit.</h2>
+      <p class="lede rv d2">Your agent gets its own key with a lease. It only works inside the limits you set in the Gate. The owner key, and every setting, stays with you.</p>
+    </div>
+    <div class="cc">
+      <div class="card tint-mint can rv">
+        <span class="tag"><span class="led"></span>The agent can</span>
+        <h3>Work, inside the box.</h3>
+        <ul>
+          <li><span class="ic" aria-hidden="true">&#10003;</span><div><b>Swap on Uniswap v3 and v4</b> <span>including Pons pools, through the adapter and markets you allow.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10003;</span><div><b>Spend up to its caps</b> <span>per token and per period, with your price floor on every swap.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10003;</span><div><b>Keep a DCA running</b> <span>anyone can trigger a due run, under the module's own caps.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10003;</span><div><b>Check before it acts</b> <span>read its permissions and balances, and simulate a swap first.</span></div></li>
+        </ul>
+      </div>
+      <div class="card tint-coral cannot rv d1">
+        <span class="tag"><span class="led coral"></span>The agent cannot</span>
+        <h3>Touch the latch.</h3>
+        <ul>
+          <li><span class="ic" aria-hidden="true">&#10005;</span><div><b>Withdraw to itself</b> <span>Swap output always goes back to the vault. The agent never gets a transfer.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10005;</span><div><b>Change a limit or a setting</b> <span>Only the owner key can, plus the post-quantum signature when the lock is on.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10005;</span><div><b>Outlive its lease</b> <span>The Gate rejects its key the second the lease ends.</span></div></li>
+          <li><span class="ic" aria-hidden="true">&#10005;</span><div><b>Sneak a half-batch through</b> <span>One failed check reverts the whole batch, and approvals must end at zero.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TWO KEYS -->
+<section id="pq">
+  <div class="wrap keys">
+    <div>
+      <span class="eyebrow rv"><i></i>Optional post-quantum lock</span>
+      <h2 class="rv d1" style="margin-top:18px">Two keys on every owner command.</h2>
+      <p class="lede rv d2">Turn on the lock and each owner command needs your wallet's ECDSA signature <b>and</b> a hash-based signature that the vault checks on chain. A broken ECDSA key alone can't move funds or change a limit.</p>
+      <div class="facts">
+        <div class="fact rv"><span class="n">01</span><p><b>HSS/LMS signatures</b> from RFC 8554 and NIST SP 800-208. Security rests on hash functions, not on curves a quantum computer could break. Our verifier is checked against the RFC test vectors.</p></div>
+        <div class="fact rv d1"><span class="n">02</span><p><b>1,048,576 owner commands per key</b>, derived from a 24-word phrase that stays in your browser. Nothing is stored on a server.</p></div>
+        <div class="fact rv d2"><span class="n">03</span><p><b>Verified by the vault itself</b>, about 600k gas per command. Add a <b>timelock</b> of up to 30 days and an <b>exit address</b> so you have time to react.</p></div>
+      </div>
+    </div>
+    <div class="card keys-visual rv d1">
+      <div class="seg" role="group" aria-label="Signing scenario">
+        <button type="button" data-sc="owner" aria-pressed="true">Owner signs</button>
+        <button type="button" data-sc="stolen" aria-pressed="false">ECDSA key stolen</button>
+        <button type="button" data-sc="quantum" aria-pressed="false">ECDSA broken by quantum</button>
+      </div>
+      <div class="keypair">
+        <div class="key k1" id="keyA">
+          <span class="state" id="stA">signed &#10003;</span>
+          <div class="k-top"><span>KEY 01</span><span>secp256k1</span></div>
+          <h4>ECDSA wallet key</h4>
+          <p>Your everyday wallet. Signs the command the usual way.</p>
+        </div>
+        <div class="plus" aria-hidden="true">+</div>
+        <div class="key k2" id="keyB">
+          <span class="state" id="stB">signed &#10003;</span>
+          <div class="k-top"><span>KEY 02</span><span>HSS / LMS</span></div>
+          <h4>Post-quantum key</h4>
+          <p>From your 24-word phrase, inside this tab only.</p>
+        </div>
+      </div>
+      <div class="cmd">
+        <div class="what">owner command<br><b>setCap(agent, USDG, 2,500 / day)</b></div>
+        <span class="verdict" id="verdict">EXECUTES</span>
+      </div>
+      <p class="key-note" id="keyNote" aria-live="polite">Both signatures check out. The vault runs the command.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GATE -->
+<section id="gate" class="gate-sec">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow rv"><i></i>One executor, no admin</span>
+      <h2 class="rv d1">Every action goes through the Gate.</h2>
+      <p class="lede rv d2">The Gate is a single non-upgradeable contract with no admin. It is the only way an agent or a module can move a vault's funds. It runs the adapter's exact calls through your vault, then measures what actually left. If one check fails, the whole batch reverts.</p>
+    </div>
+    <div class="gate">
+      <div class="card g-col rv">
+        <span class="mono">Incoming from agent</span>
+        <div class="req" id="reqA">
+          <div class="r-who"><span>REQUEST A</span><span>batch &middot; 1 action</span></div>
+          <div class="r-call">Swap 400 USDG &rarr; ETH<small>Uniswap v3 &middot; ETH/USDG 0.05% &middot; lease 6d left</small></div>
+        </div>
+        <div class="req" id="reqB">
+          <div class="r-who"><span>REQUEST B</span><span>batch &middot; 2 actions</span></div>
+          <div class="r-call">Swap 900 + 9,000 USDG &rarr; ETH<small>Uniswap v3 &middot; daily cap is 2,500 USDG</small></div>
+        </div>
+      </div>
+      <div class="gate-box rv d1" id="gateBox">
+        <div class="scan"></div>
+        <div class="gb-head"><h3>The Gate</h3><span class="mono">no admin &middot; no upgrade</span></div>
+        <ol class="checks" id="checks" aria-label="Gate checks, in order">
+          <li><span class="bx"></span><span class="lb">Agent lease is live</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Allowed adapter</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Allowed market</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Only allowed calls</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Cap on every token out</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Price floor</span><span class="st">waiting</span></li>
+          <li><span class="bx"></span><span class="lb">Approvals back to zero</span><span class="st">waiting</span></li>
+        </ol>
+      </div>
+      <div class="card g-col rv d2">
+        <span class="mono">Outcome</span>
+        <div class="result" id="result" aria-live="polite">
+          <div class="big">Waiting&hellip;</div>
+          <p>The Gate checks each action in order.</p>
+          <div class="vault-mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="g-controls">
+      <button class="btn light sm" type="button" id="runA">Run request A</button>
+      <button class="btn light sm" type="button" id="runB">Run request B</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow rv"><i></i>Module catalog</span>
+      <h2 class="rv d1">Plug it in. Pull it out.<br>Funds never move.</h2>
+      <p class="lede rv d2">Each capability is a rule you set in the Gate, or an adapter or module you allow. Turn one on or off with a single owner command. The balance stays exactly where it was.</p>
+    </div>
+    <div class="mod-tabs rv" id="modTabs" role="group" aria-label="Filter modules"></div>
+    <div id="modTiers"></div>
+  </div>
+</section>
+
+<!-- AGENTS / MCP -->
+<section id="agents" class="agents-sec">
+  <div class="wrap mcp">
+    <div>
+      <span class="eyebrow rv"><i></i>For agents</span>
+      <h2 class="rv d1" style="margin-top:18px">Hand your agent a key, not the keys.</h2>
+      <p class="lede rv d2">Agents connect through the Wardlatch MCP server or the TypeScript SDK. They hold only their own agent key, leased by you. The owner key never leaves you.</p>
+      <div class="install soon rv d2">
+        <code><span>$</span> npx -y @wardlatch/mcp</code>
+        <span class="soon-pill">Soon</span>
+      </div>
+      <div class="install soon rv d2">
+        <code><span>$</span> npm i @wardlatch/sdk</code>
+        <span class="soon-pill">Soon</span>
+      </div>
+      <p class="install-note rv d2">The contracts are deployed and verified. The MCP server and SDK packages go on npm soon; the config on the right is a preview.</p>
+      <div class="points rv d3">
+        <div><i style="background:var(--cobalt)"></i>Works with any MCP client</div>
+        <div><i style="background:var(--coral)"></i>Simulate a swap before it is sent</div>
+        <div><i style="background:var(--mint-d)"></i>Leases expire on their own</div>
+        <div><i style="background:var(--butter-d)"></i>The agent pays its own gas from its own key</div>
+      </div>
+    </div>
+    <div class="code rv d1">
+      <div class="code-bar">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="ctabs" role="group" aria-label="Code sample">
+          <button type="button" data-tab="cfg" aria-pressed="true">mcp.json</button>
+          <button type="button" data-tab="tools" aria-pressed="false">tools</button>
+        </div>
+        <button class="copy" type="button" data-copy-from="active">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button>
+      </div>
+<pre data-pane="cfg">{
+  <span class="tk-k">"mcpServers"</span>: {
+    <span class="tk-k">"wardlatch"</span>: {
+      <span class="tk-k">"command"</span>: <span class="tk-s">"npx"</span>,
+      <span class="tk-k">"args"</span>: [<span class="tk-s">"-y"</span>, <span class="tk-s">"@wardlatch/mcp"</span>],
+      <span class="tk-k">"env"</span>: {
+        <span class="tk-k">"WARD_VAULT"</span>: <span class="tk-s">"0xYourVault"</span>,
+        <span class="tk-k">"WARD_AGENT_KEY_FILE"</span>: <span class="tk-s">"/path/to/agent.key"</span>,
+        <span class="tk-k">"WARD_RPC_URL"</span>: <span class="tk-s">"https://rpc.mainnet.chain.robinhood.com"</span>
+      }
+    }
+  }
+}</pre>
+<pre data-pane="tools" hidden><span class="tk-c"># tools the agent gets</span>
+<span class="tk-p">ward_permissions</span>  lease, adapters, markets, caps left
+<span class="tk-p">ward_vault</span>        owner, pause, PQ lock, timelock, exit
+<span class="tk-p">ward_balances</span>     what the vault holds
+<span class="tk-p">ward_simulate</span>     dry-run a swap through the Gate
+<span class="tk-p">ward_swap</span>         swap on Uniswap v3 / v4
+<span class="tk-p">ward_trigger</span>      run a due module, e.g. DCA
+
+<span class="tk-c"># the key file holds the agent's key,</span>
+<span class="tk-c"># never the owner key</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section id="token">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow rv"><i></i>$WRDL</span>
+      <h2 class="rv d1">Vault use feeds the burn.</h2>
+      <p class="lede rv d2">$WRDL launches on Pons on Robinhood Chain: a standard Pons token with a fixed supply, no mint and no owner. A 0.1% fee on deposits made through the app goes to a fee splitter. 70% buys back and burns $WRDL, 30% funds post-quantum research.</p>
+    </div>
+    <div class="token-grid">
+      <div class="card flow-card rv">
+        <svg id="flowSvg" viewBox="0 0 660 350" role="img" aria-labelledby="flowTitle">
+          <title id="flowTitle">Fee flow: deposits made through the app's deposit router pay a 0.1% fee to the fee splitter, which sends 70% to buyback and burn and 30% to the post-quantum research vault.</title>
+          <defs>
+            <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="0" flood-color="#d6d2c5"/></filter>
+          </defs>
+          <path d="M150 170 H260" stroke="#e3e0d6" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <path d="M370 170 C 430 170, 430 92, 492 92" stroke="#e3e0d6" stroke-width="22" stroke-linecap="round" fill="none"/>
+          <path d="M370 170 C 430 170, 430 248, 492 248" stroke="#e3e0d6" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M150 170 H260" stroke="#111" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="2 12" class="flowline"/>
+          <path d="M370 170 C 430 170, 430 92, 492 92" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="2 14" class="flowline"/>
+          <path d="M370 170 C 430 170, 430 248, 492 248" stroke="#2b4cff" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="2 14" class="flowline"/>
+          <g filter="url(#sh)"><rect x="20" y="120" width="130" height="100" rx="22" fill="#fffefb" stroke="#e3e0d6"/></g>
+          <text x="38" y="150" font-size="11" fill="#86837a" letter-spacing="1">APP DEPOSIT</text>
+          <text x="38" y="180" font-size="21" fill="#111" font-family="Bricolage Grotesque, sans-serif" font-weight="700">Router</text>
+          <text x="38" y="203" font-size="11" fill="#4d4b45">0.1% fee</text>
+          <g filter="url(#sh)"><rect x="260" y="112" width="110" height="116" rx="24" fill="#111"/></g>
+          <circle cx="352" cy="132" r="5" fill="#7fe0c2" class="ledsvg"/>
+          <text x="278" y="150" font-size="11" fill="#8a93a6" letter-spacing="1">FEE</text>
+          <text x="278" y="178" font-size="20" fill="#fff" font-family="Bricolage Grotesque, sans-serif" font-weight="700">Splitter</text>
+          <text x="278" y="203" font-size="11" fill="#8a93a6">max 0.5%</text>
+          <g filter="url(#sh)"><rect x="492" y="40" width="150" height="104" rx="22" fill="#ff6b4a"/></g>
+          <text x="510" y="68" font-size="11" fill="#ffe7e0" letter-spacing="1">BUYBACK</text>
+          <text x="510" y="102" font-size="36" fill="#fff" font-family="Bricolage Grotesque, sans-serif" font-weight="800">70%</text>
+          <text x="510" y="126" font-size="11" fill="#fff">buy + burn $WRDL</text>
+          <g filter="url(#sh)"><rect x="492" y="196" width="150" height="104" rx="22" fill="#2b4cff"/></g>
+          <text x="510" y="224" font-size="11" fill="#d6ddff" letter-spacing="1">RESEARCH</text>
+          <text x="510" y="258" font-size="36" fill="#fff" font-family="Bricolage Grotesque, sans-serif" font-weight="800">30%</text>
+          <text x="510" y="282" font-size="11" fill="#fff">post-quantum vault</text>
+          <rect x="20" y="306" width="440" height="14" rx="7" fill="#efede6"/>
+          <rect x="20" y="306" width="308" height="14" rx="7" fill="#ff6b4a"/>
+          <rect x="332" y="306" width="128" height="14" rx="7" fill="#2b4cff"/>
+          <text x="20" y="342" font-size="11" fill="#4d4b45">1,000 USDG deposited in the app &#8594; 1 USDG fee &#8594; 0.70 burn &#183; 0.30 research</text>
+        </svg>
+      </div>
+      <div class="stats">
+        <div class="stat tint-coral rv d1">
+          <span class="mono">Burned so far</span>
+          <div class="v" data-burned>0 <small>WRDL</small></div>
+          <p>Stays at 0 until the first burn after launch. Burned $WRDL goes to the dead address, visible on the explorer.</p>
+        </div>
+        <div class="stat tint-cobalt rv d2">
+          <span class="mono">Deposit fee</span>
+          <div class="v">0.1% <small>max 0.5%</small></div>
+          <p>The 0.5% ceiling is in the contract, and any raise needs 7 days' notice. Deposits sent straight to your vault pay no fee.</p>
+        </div>
+      </div>
+    </div>
+    <div class="token-row">
+      <div class="stat rv"><span class="mono">Supply</span><div class="v">1,000,000,000</div><p>Fixed. No mint.</p></div>
+      <div class="stat rv d1"><span class="mono">Owner</span><div class="v">None</div><p>Standard Pons token.</p></div>
+      <div class="stat rv d2"><span class="mono">Launches on</span><div class="v">Pons</div><p>Robinhood Chain &middot; 4663</p></div>
+      <div class="stat rv d3"><span class="mono">Contract</span><div class="v sm" data-ward-address>Announced at launch</div><p data-ward-hint>Only trust the address posted here.</p></div>
+    </div>
+    <div class="note rv"><span class="sign" aria-hidden="true">!</span><div><b>Unaudited. Start small.</b> The contracts are tested, but no outside firm has reviewed them yet. At launch each vault can take at most 1 ETH, 1 WETH and 2,500 USDG through the deposit router. Only deposit what you can afford to lose.</div></div>
+  </div>
+</section>
+
+<!-- CONTRACTS -->
+<section id="contracts" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow rv"><i></i>Contracts</span>
+      <h2 class="rv d1">Small contracts.<br>No admin over your vault.</h2>
+      <p class="lede rv d2">The factory, Gate, vault, adapter and DCA module have no owner and no upgrade path. The deposit router's operator can only set the fee and the deposit caps. Addresses appear here once they are deployed and source-verified on Robinhood Chain.</p>
+    </div>
+    <div class="table rv" data-contracts>
+      <div class="trow th"><span></span><span>Contract</span><span>What it does</span><span>Address</span></div>
+      <div class="trow"><span class="sw" style="--sc:var(--ink)"></span><div class="nm">Loading&hellip;</div><div class="ds">Reading the contract list.</div><span class="pill"><i></i>loading</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <div class="slots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h2>Build the rack your agent deserves.</h2>
+        <p>Create a vault, allow one adapter and one market, set tight caps and a price floor, and give your agent a short lease. Widen it as trust grows.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn light" href="app.html">Open the app</a>
+        <a class="btn" href="docs.html" style="--c:#111;--cd:#000">Read the docs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch</a>
+        <p>A post-quantum modular vault for AI agents on Robinhood Chain. Your agent runs the money. You hold the latch.</p>
+      </div>
+      <div><h5>Product</h5><ul><li><a href="#modules">Modules</a></li><li><a href="#gate">The Gate</a></li><li><a href="#pq">Post-quantum lock</a></li><li><a href="app.html">Open the app</a></li></ul></div>
+      <div><h5>Build</h5><ul><li><a href="docs.html">Docs</a></li><li><a href="docs.html#agents">MCP server</a></li><li><a href="#contracts">Contracts</a></li><li><span class="link-soon" title="The repository goes public soon. The verified contract source is already on Blockscout.">GitHub <b>soon</b></span></li></ul></div>
+      <div><h5>$WRDL</h5><ul><li><a href="#token">Fee flow</a></li><li><a href="docs.html#fees">Fees &amp; burns</a></li><li><a href="docs.html#security">Security &amp; risks</a></li><li><a href="https://x.com/Wardlatch" target="_blank" rel="noopener">X</a></li><li><a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a></li></ul></div>
+    </div>
+    <div class="legal"><span>&copy; 2026 Wardlatch. Unaudited software. Use at your own risk.</span><span>Chain 4663 &middot; Robinhood Chain</span></div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

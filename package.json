@@ -1,0 +1,7 @@
+{
+  "name": "wardlatch",
+  "private": true,
+  "description": "Wardlatch: a post-quantum modular vault for AI agents on Robinhood Chain.",
+  "workspaces": ["sdk", "mcp"],
+  "license": "MIT"
+}

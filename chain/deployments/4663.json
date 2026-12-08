@@ -1,0 +1,30 @@
+{
+  "chainId": 4663,
+  "network": "mainnet",
+  "deployer": "0x56bA0280d9a33D4EB021a19B53476A0BAdd61130",
+  "external": {
+    "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+    "router": "0x8876789976dEcBfCbBbe364623C63652db8C0904",
+    "weth": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+    "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "ponsFactory": "0x134216dE473810945cD63d6c874e7a5c42E64ced"
+  },
+  "startBlock": 132727915,
+  "factory": "0x36F09f870b9BEF75f1aE79cA2813EE3282cD35b4",
+  "gate": "0xd4E469490aCe19A9F9474067B160bf1C2C1b0feb",
+  "vaultImplementation": "0x9474A07A1bad4Eb0d0b3E15e1b9c6dE4bDd474af",
+  "uniswapAdapter": "0x5a0Fd9986793775F3c1027f5e7015EAfF556bedD",
+  "dcaModule": "0xF58273B672fc80627735253b52b9E270c23f9da8",
+  "researchVault": "0x712974AFb35e61FD2839994eefEeE268B377a551",
+  "researchOwner": "0x32670E0c3566E2B37E533F6A74D3d5dac8CA6fDE",
+  "feeSplitter": "0x32C401a992Baa0EA271C17f61B2d675B7A7525Ce",
+  "depositRouter": "0x29c0B1E3733Ba797c8Cdf789ae4408306664A643",
+  "feeBps": 10,
+  "caps": {
+    "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE": "1000000000000000000",
+    "0x0bd7d308f8e1639fab988df18a8011f41eacad73": "1000000000000000000",
+    "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168": "2500000000"
+  },
+  "routerOwner": "0x32670E0c3566E2B37E533F6A74D3d5dac8CA6fDE",
+  "burner": null
+}

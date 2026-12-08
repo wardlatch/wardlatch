@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.env.local
+chain/artifacts/
+chain/cache/
+chain/deployments/*.partial.json
+chain/deployments/fork-*.json
+chain/deployments/rehearsal-*.json
+logs/
+*.zip
+.DS_Store

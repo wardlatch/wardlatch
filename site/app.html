@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardlatch app: your post-quantum vault for AI agents</title>
+<meta name="description" content="Create and run a Wardlatch vault on Robinhood Chain: post-quantum lock, AI agents with leases and limits, DCA, timelock and exits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23111'/%3E%3Crect x='14' y='16' width='36' height='9' rx='4' fill='%232b4cff'/%3E%3Crect x='14' y='28' width='36' height='9' rx='4' fill='%23ff6b4a'/%3E%3Crect x='14' y='40' width='36' height='9' rx='4' fill='%23ffd76a'/%3E%3Ccircle cx='44' cy='20.5' r='2' fill='%237fe0c2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="index.html" aria-label="Wardlatch home"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>Wardlatch</span></a>
+    <nav class="toplinks" aria-label="Site">
+      <a href="index.html">Home</a>
+      <a href="docs.html">Docs</a>
+    </nav>
+    <div class="soc">
+      <a class="soc-btn" href="https://x.com/Wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2z"/></svg></a>
+      <a class="soc-btn tg" href="https://t.me/wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 4.3 18.9 19.04c-.23 1.02-.83 1.27-1.69.79l-4.66-3.43-2.25 2.16c-.25.25-.46.46-.94.46l.34-4.74 8.62-7.79c.37-.33-.08-.52-.58-.19L7.09 13.03l-4.59-1.43c-1-.31-1.02-1 .21-1.48L20.65 3.2c.83-.3 1.56.2 1.29 1.1z"/></svg></a>
+    </div>
+    <span class="net-badge" id="net-badge" title="Network">…</span>
+    <button class="btn blue sm" id="wallet-btn" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<div class="banner warn" id="banner-unaudited">
+  <b>Unaudited.</b> Wardlatch's contracts have not been audited. Only deposit what you can afford to lose. Deposits through the router are capped per vault while this is true.
+</div>
+<div class="banner coral hidden" id="banner-nodeploy">
+  <b>Contracts not deployed yet.</b> The Wardlatch contracts are not live on this network yet, so reads and actions are off. You can still look around.
+</div>
+<div class="banner coral hidden" id="banner-chain"></div>
+<div class="banner coral hidden" id="banner-rpc"></div>
+
+<main class="shell">
+  <!-- ============ side: vault list ============ -->
+  <aside class="side">
+    <div class="card side-card">
+      <div class="side-head">
+        <h2 class="h-sm">My vaults</h2>
+        <button class="icon-btn" id="rescan-btn" type="button" title="Search again for vaults you own" aria-label="Search again">&#8635;</button>
+      </div>
+      <p class="muted small" id="vault-list-note">Connect your wallet to find the vaults you own.</p>
+      <ul class="vault-list" id="vault-list"></ul>
+      <button class="btn blue sm block" id="create-btn" type="button">+ Create a vault</button>
+      <form class="add-form" id="add-form" autocomplete="off">
+        <label class="lbl" for="add-addr">Add a vault by address</label>
+        <div class="row-input">
+          <input id="add-addr" class="inp mono-inp" placeholder="0x…" spellcheck="false">
+          <button class="btn light sm" type="submit">Add</button>
+        </div>
+      </form>
+    </div>
+    <div class="card side-card pq-card hidden" id="session-card">
+      <div class="side-head"><h2 class="h-sm">Post-quantum key</h2><span class="led" aria-hidden="true"></span></div>
+      <p class="small" id="session-text">Unlocked for this tab.</p>
+      <button class="btn light sm block" id="lock-btn" type="button">Lock now (forget phrase)</button>
+    </div>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <section class="main" id="main">
+
+    <!-- welcome -->
+    <div class="view" id="view-welcome">
+      <div class="card hero-card">
+        <span class="eyebrow"><i></i>Robinhood Chain · chain 4663</span>
+        <h1>Your vault. Your limits. <span class="hl">Your agents.</span></h1>
+        <p class="lede">A Wardlatch vault holds your funds. AI agents can only act through the Gate, inside the limits you set here. With the post-quantum lock on, every owner command also needs a signature from your 24-word phrase.</p>
+        <div class="ctas">
+          <button class="btn blue" type="button" data-act="connect">Connect wallet</button>
+          <button class="btn light" type="button" data-act="create">Create a vault</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- create -->
+    <div class="view hidden" id="view-create">
+      <div class="card pad">
+        <div class="card-head">
+          <h2 class="h-md">Create a vault</h2>
+          <button class="btn light sm" type="button" data-act="back">Back</button>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3 class="h-xs">1 · Owner</h3>
+            <p class="small muted">The vault's owner is the wallet you are connected with. Only it can run owner commands.</p>
+            <div class="kv"><span>Owner</span><code id="create-owner">Connect your wallet</code></div>
+          </li>
+          <li>
+            <h3 class="h-xs">2 · Post-quantum lock</h3>
+            <div class="choice">
+              <label class="opt"><input type="radio" name="lock" value="pq" checked><span><b>Lock with a post-quantum key</b> <em class="tag mint">Recommended</em><br><small>Every owner command also needs a signature from a 24-word phrase. A stolen wallet key alone cannot move your funds.</small></span></label>
+              <label class="opt"><input type="radio" name="lock" value="none"><span><b>No lock for now</b><br><small>Your wallet alone runs the vault. You can turn the lock on later in Safety.</small></span></label>
+            </div>
+            <div id="create-key-box" class="keybox">
+              <div class="kv"><span>Key</span><span id="create-key-status" class="muted">No key yet</span></div>
+              <div class="btn-row">
+                <button class="btn ink sm" type="button" id="create-gen-btn">Generate a new phrase</button>
+                <button class="btn light sm" type="button" id="create-import-btn">I already have a phrase</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <h3 class="h-xs">3 · Review and create</h3>
+            <div class="kv"><span>Vault address</span><code id="create-predicted">—</code></div>
+            <p class="small muted">This address is fixed before you create it. You can share it to receive funds once the vault exists.</p>
+            <button class="btn blue" type="button" id="create-go">Review and create</button>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- vault -->
+    <div class="view hidden" id="view-vault">
+      <div class="card vault-head">
+        <div class="vh-top">
+          <div class="vh-id">
+            <span class="mono-label">Vault</span>
+            <div class="addr-line"><code id="vh-addr">0x…</code>
+              <button class="icon-btn sm" type="button" id="vh-copy" title="Copy address" aria-label="Copy address">&#10697;</button>
+              <a class="icon-btn sm" id="vh-explorer" target="_blank" rel="noopener" title="Open in explorer" aria-label="Open in explorer">&#8599;</a>
+            </div>
+          </div>
+          <div class="vh-badges" id="vh-badges"></div>
+        </div>
+        <div class="vh-warn hidden" id="vh-notowner">The connected wallet is not this vault's owner. You can read it, but owner commands will fail.</div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Vault sections">
+        <button role="tab" class="tab on" data-tab="overview" aria-selected="true">Overview</button>
+        <button role="tab" class="tab" data-tab="deposit" aria-selected="false">Deposit</button>
+        <button role="tab" class="tab" data-tab="agents" aria-selected="false">Agents</button>
+        <button role="tab" class="tab" data-tab="automation" aria-selected="false">Automation</button>
+        <button role="tab" class="tab" data-tab="safety" aria-selected="false">Safety</button>
+        <button role="tab" class="tab" data-tab="activity" aria-selected="false">Activity</button>
+      </nav>
+
+      <!-- overview -->
+      <div class="panel" data-panel="overview">
+        <div class="grid3" id="ov-stats"></div>
+        <div class="card pad">
+          <div class="card-head"><h3 class="h-sm">Scheduled batches</h3><button class="btn light sm" type="button" id="ov-refresh">Refresh</button></div>
+          <p class="small muted">Batches you schedule from this browser are listed here. With a timelock, anything that is not an exit waits here before it can run.</p>
+          <div id="ov-sched"></div>
+        </div>
+      </div>
+
+      <!-- deposit -->
+      <div class="panel hidden" data-panel="deposit">
+        <div class="card pad">
+          <h3 class="h-sm">Deposit</h3>
+          <p class="small muted">Deposits go through the Wardlatch deposit router. It takes a small fee and, while the contracts are unaudited, caps how much each vault can receive per asset.</p>
+          <form id="dep-form" class="form" autocomplete="off">
+            <div class="fgrid">
+              <label class="fld"><span class="lbl">Asset</span><select id="dep-asset" class="inp"></select></label>
+              <label class="fld"><span class="lbl">Amount</span><input id="dep-amt" class="inp" inputmode="decimal" placeholder="0.0"></label>
+            </div>
+            <div class="quote" id="dep-quote"></div>
+            <button class="btn blue" type="submit" id="dep-go">Review deposit</button>
+          </form>
+          <p class="note">Sending funds straight to the vault address also works. A direct transfer skips the router fee and the per-vault cap.</p>
+        </div>
+      </div>
+
+      <!-- agents -->
+      <div class="panel hidden" data-panel="agents">
+        <div class="card pad">
+          <div class="card-head"><h3 class="h-sm">Agents</h3><button class="btn light sm" type="button" id="ag-refresh">Refresh</button></div>
+          <p class="small muted">Agents act only through the Gate: only the adapters and markets you allow, only up to their caps per period, never below your price floors, and only until their lease ends.</p>
+          <div id="ag-list" class="list"></div>
+        </div>
+        <div class="card pad">
+          <h3 class="h-sm">Add an agent</h3>
+          <form id="ag-form" class="form" autocomplete="off">
+            <label class="fld"><span class="lbl">Agent address</span><input id="ag-addr" class="inp mono-inp" placeholder="0x… (the agent's own wallet)" spellcheck="false"></label>
+            <div class="fgrid">
+              <label class="fld"><span class="lbl">Lease</span>
+                <select id="ag-lease" class="inp">
+                  <option value="86400">1 day</option>
+                  <option value="604800" selected>7 days</option>
+                  <option value="2592000">30 days</option>
+                  <option value="custom">Custom (days)</option>
+                </select></label>
+              <label class="fld hidden" id="ag-lease-custom-w"><span class="lbl">Days</span><input id="ag-lease-custom" class="inp" inputmode="decimal" placeholder="14"></label>
+            </div>
+            <fieldset class="fs">
+              <legend>Adapters</legend>
+              <label class="chk"><input type="checkbox" id="ag-uni" checked> Uniswap adapter (v3 + v4 swaps, incl. Pons pools)</label>
+            </fieldset>
+            <fieldset class="fs">
+              <legend>Markets</legend>
+              <div id="ag-markets" class="chk-list"></div>
+              <div class="sub">
+                <span class="lbl">Pons token pool (Uniswap v4, optional)</span>
+                <div class="row-input">
+                  <input id="ag-pons" class="inp mono-inp" placeholder="Pons token address 0x…" spellcheck="false">
+                  <button class="btn light sm" type="button" id="ag-pons-look">Look up</button>
+                </div>
+                <div id="ag-pons-info" class="small"></div>
+              </div>
+            </fieldset>
+            <fieldset class="fs">
+              <legend>Spending caps <small>(every token the agent may spend needs one)</small></legend>
+              <div id="ag-caps" class="rows"></div>
+              <button class="btn light sm" type="button" id="ag-cap-add">+ Add a cap</button>
+            </fieldset>
+            <fieldset class="fs">
+              <legend>Price floors <small>(every swap direction needs one, or the Gate refuses the swap)</small></legend>
+              <div id="ag-floors" class="rows"></div>
+              <button class="btn light sm" type="button" id="ag-floor-add">+ Add a floor</button>
+            </fieldset>
+            <button class="btn blue" type="submit">Review agent setup</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- automation -->
+      <div class="panel hidden" data-panel="automation">
+        <div class="card pad">
+          <div class="card-head"><h3 class="h-sm">DCA (recurring swap)</h3><button class="btn light sm" type="button" id="dca-refresh">Refresh</button></div>
+          <div id="dca-status"></div>
+        </div>
+        <div class="card pad">
+          <h3 class="h-sm">Set up a DCA</h3>
+          <p class="small muted">The DCA module is its own actor at the Gate: it gets the adapter, the market, a cap sized to its runs, and a price floor. Anyone can trigger a run once it is due; it can only do this one swap. A vault has one DCA at a time; saving a new one replaces it.</p>
+          <form id="dca-form" class="form" autocomplete="off">
+            <div class="fgrid">
+              <label class="fld"><span class="lbl">Spend</span><select id="dca-in" class="inp"></select></label>
+              <label class="fld"><span class="lbl">Buy</span><select id="dca-out" class="inp"></select></label>
+            </div>
+            <label class="fld"><span class="lbl">Market</span><select id="dca-market" class="inp"></select></label>
+            <div class="fgrid">
+              <label class="fld"><span class="lbl">Amount per run</span><input id="dca-amt" class="inp" inputmode="decimal" placeholder="0.01"></label>
+              <label class="fld"><span class="lbl">Every</span>
+                <select id="dca-int" class="inp">
+                  <option value="3600">1 hour</option>
+                  <option value="14400">4 hours</option>
+                  <option value="86400" selected>1 day</option>
+                  <option value="604800">7 days</option>
+                </select></label>
+              <label class="fld"><span class="lbl">Number of runs</span><input id="dca-runs" class="inp" inputmode="numeric" value="30"></label>
+              <label class="fld"><span class="lbl">First run</span>
+                <select id="dca-first" class="inp"><option value="now">Right away</option><option value="later">After one interval</option></select></label>
+            </div>
+            <label class="fld"><span class="lbl" id="dca-floor-lbl">Price floor</span><input id="dca-floor" class="inp" inputmode="decimal" placeholder="e.g. 2000"></label>
+            <div class="quote" id="dca-quote"></div>
+            <button class="btn blue" type="submit">Review DCA</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- safety -->
+      <div class="panel hidden" data-panel="safety">
+        <div class="grid2">
+          <div class="card pad">
+            <h3 class="h-sm">Emergency pause</h3>
+            <p class="small muted">Pausing stops every agent and automation at once. Pausing is an exit: it skips the timelock. The pauser (a second wallet or a watcher bot) can pause but never unpause.</p>
+            <div class="kv"><span>Gate</span><span id="sf-paused">—</span></div>
+            <div class="btn-row">
+              <button class="btn coral sm" type="button" id="sf-pause">Pause the Gate</button>
+              <button class="btn light sm" type="button" id="sf-unpause">Unpause</button>
+            </div>
+            <form id="sf-pauser-form" class="form tight" autocomplete="off">
+              <label class="fld"><span class="lbl">Pauser address</span><input id="sf-pauser" class="inp mono-inp" placeholder="0x… (empty = none)" spellcheck="false"></label>
+              <button class="btn light sm" type="submit">Review pauser</button>
+            </form>
+          </div>
+          <div class="card pad">
+            <h3 class="h-sm">Exit address</h3>
+            <p class="small muted">Sending funds to this address counts as an exit: it is never delayed by the timelock. Use a wallet you control and keep safe, ideally a hardware wallet.</p>
+            <div class="kv"><span>Now</span><code id="sf-exit-now">—</code></div>
+            <form id="sf-exit-form" class="form tight" autocomplete="off">
+              <label class="fld"><span class="lbl">New exit address</span><input id="sf-exit" class="inp mono-inp" placeholder="0x…" spellcheck="false"></label>
+              <button class="btn light sm" type="submit">Review exit address</button>
+            </form>
+          </div>
+          <div class="card pad">
+            <h3 class="h-sm">Timelock</h3>
+            <p class="small muted">With a timelock, every owner command except an exit must be scheduled and can only run after the delay. If your keys are stolen, you have that long to exit.</p>
+            <div class="kv"><span>Now</span><span id="sf-delay-now">—</span></div>
+            <form id="sf-delay-form" class="form tight">
+              <label class="fld"><span class="lbl">New delay</span>
+                <select id="sf-delay" class="inp">
+                  <option value="0">Off</option><option value="86400">1 day</option><option value="259200">3 days</option>
+                  <option value="604800">7 days</option><option value="1209600">14 days</option><option value="2592000">30 days</option>
+                </select></label>
+              <button class="btn light sm" type="submit">Review timelock</button>
+            </form>
+          </div>
+          <div class="card pad">
+            <h3 class="h-sm">Gas tank and exit tank</h3>
+            <p class="small muted">Lets anyone submit a command you signed and get the gas refunded by the vault, up to these limits. The exit tank pays only for exits. 0 per command turns a tank off.</p>
+            <form id="sf-tank-form" class="form tight" autocomplete="off">
+              <div class="fgrid">
+                <label class="fld"><span class="lbl">Gas tank: ETH per command</span><input id="sf-gas-op" class="inp" inputmode="decimal" placeholder="0"></label>
+                <label class="fld"><span class="lbl">Gas tank: ETH per day</span><input id="sf-gas-day" class="inp" inputmode="decimal" placeholder="0"></label>
+                <label class="fld"><span class="lbl">Exit tank: ETH per command</span><input id="sf-exit-op" class="inp" inputmode="decimal" placeholder="0"></label>
+                <label class="fld"><span class="lbl">Exit tank: ETH per day</span><input id="sf-exit-day" class="inp" inputmode="decimal" placeholder="0"></label>
+              </div>
+              <button class="btn light sm" type="submit">Review tanks</button>
+            </form>
+          </div>
+          <div class="card pad">
+            <h3 class="h-sm">Withdraw</h3>
+            <p class="small muted">Sending to your exit address is an exit and skips the timelock. Sending anywhere else must wait for the timelock, if one is set.</p>
+            <form id="sf-wd-form" class="form tight" autocomplete="off">
+              <div class="fgrid">
+                <label class="fld"><span class="lbl">Asset</span><select id="sf-wd-asset" class="inp"></select></label>
+                <label class="fld"><span class="lbl">Amount</span><input id="sf-wd-amt" class="inp" inputmode="decimal" placeholder="0.0"></label>
+              </div>
+              <label class="fld"><span class="lbl">To</span><input id="sf-wd-to" class="inp mono-inp" placeholder="0x…" spellcheck="false"></label>
+              <div class="quote" id="sf-wd-quote"></div>
+              <button class="btn light sm" type="submit">Review withdrawal</button>
+            </form>
+          </div>
+          <div class="card pad">
+            <h3 class="h-sm">Post-quantum key</h3>
+            <div id="sf-pq"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- activity -->
+      <div class="panel hidden" data-panel="activity">
+        <div class="card pad">
+          <div class="card-head"><h3 class="h-sm">Activity</h3><button class="btn light sm" type="button" id="act-refresh">Refresh</button></div>
+          <div id="act-list" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Wardlatch · unaudited · Robinhood Chain</span>
+  <span><a href="index.html">Home</a> · <a href="docs.html">Docs</a></span>
+</footer>
+
+<!-- review sheet / progress -->
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 class="h-md" id="sheet-title">Review</h2><button class="icon-btn" type="button" data-close aria-label="Close">&#10005;</button></div>
+    <div id="sheet-body"></div>
+    <div class="sheet-foot" id="sheet-foot"></div>
+  </div>
+</dialog>
+
+<!-- phrase / key dialog -->
+<dialog class="sheet" id="keydlg" aria-labelledby="keydlg-title">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 class="h-md" id="keydlg-title">Post-quantum key</h2><button class="icon-btn" type="button" data-close aria-label="Close">&#10005;</button></div>
+    <div id="keydlg-body"></div>
+    <div class="sheet-foot" id="keydlg-foot"></div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/abi.js"></script>
+<script src="js/hss.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

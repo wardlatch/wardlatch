@@ -1,0 +1,22 @@
+// wardlatch.xyz on Cloudflare as a Worker with static assets.
+// Deploy from the WARDLATCH folder:  npx wrangler deploy
+// - static files come from ./site
+// - worker/rpc.js runs only for /rpc/*: the RPC relay for visitors whose ISP blocks the Robinhood RPC host.
+// Before the first deploy: `npx wrangler whoami` must show the account that holds wardlatch.xyz.
+// Then add  "account_id": "<that account id>"  below so wrangler can never deploy to the wrong account.
+{
+  "name": "wardlatch-site",
+  "main": "worker/rpc.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/rpc/*"],
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "wardlatch.xyz", "custom_domain": true },
+    { "pattern": "www.wardlatch.xyz", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}
