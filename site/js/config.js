@@ -58,7 +58,7 @@ window.WARD_CONFIG = {
         "feeSplitter": "0x32C401a992Baa0EA271C17f61B2d675B7A7525Ce",
         "depositRouter": "0x29c0B1E3733Ba797c8Cdf789ae4408306664A643",
         "burner": null,
-        "ward": null,
+        "ward": "0x52182d80c860fBE0132f02292D51c89E28178ade",
         "startBlock": 132727915,
         "feeBps": 10
       }

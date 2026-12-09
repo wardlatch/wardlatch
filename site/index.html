@@ -74,10 +74,10 @@
       </div>
       <div class="tokenbox rv d3" role="group" aria-label="Token">
         <div class="tb-cell"><span class="mono">Ticker</span><b>$WRDL</b></div>
-        <div class="tb-cell tb-ca"><span class="mono">Contract address</span><b class="tb-soon" id="heroCa">Coming soon</b></div>
-        <button class="tb-copy" id="heroCaCopy" type="button" disabled title="The contract address is posted here, on x.com/Wardlatch and t.me/wardlatch at launch">Copy CA</button>
+        <div class="tb-cell tb-ca"><span class="mono">Contract address</span><b id="heroCa" title="0x52182d80c860fBE0132f02292D51c89E28178ade">0x52182d80c860fBE0132f02292D51c89E28178ade</b></div>
+        <button class="tb-copy" id="heroCaCopy" type="button" data-copy="0x52182d80c860fBE0132f02292D51c89E28178ade" title="Copy the contract address">Copy CA</button>
       </div>
-      <p class="tb-hint rv d3">Not launched yet. Only trust the contract address posted on this site , on <a href="https://x.com/Wardlatch" target="_blank" rel="noopener">@Wardlatch</a> and in <a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a>.</p>
+      <p class="tb-hint rv d3">Live on Robinhood Chain. <a href="https://www.ponsfamily.com/launchpad/0x52182d80c860fBE0132f02292D51c89E28178ade" target="_blank" rel="noopener">Buy on Pons</a><br>Check every digit against this site, <a href="https://x.com/Wardlatch" target="_blank" rel="noopener">@Wardlatch</a> and <a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a> before you trade.</p>
       <div class="chips rv d3">
         <span class="chip"><b>Own vault</b> &middot; no admin, no upgrade</span>
         <span class="chip"><b>HSS/LMS</b> &middot; RFC 8554</span>
@@ -374,7 +374,7 @@
       <div class="stat rv"><span class="mono">Supply</span><div class="v">1,000,000,000</div><p>Fixed. No mint.</p></div>
       <div class="stat rv d1"><span class="mono">Owner</span><div class="v">None</div><p>Standard Pons token.</p></div>
       <div class="stat rv d2"><span class="mono">Launches on</span><div class="v">Pons</div><p>Robinhood Chain &middot; 4663</p></div>
-      <div class="stat rv d3"><span class="mono">Contract</span><div class="v sm" data-ward-address>Announced at launch</div><p data-ward-hint>Only trust the address posted here.</p></div>
+      <div class="stat rv d3"><span class="mono">Contract</span><div class="v sm" data-ward-address><a href="https://robinhoodchain.blockscout.com/token/0x52182d80c860fBE0132f02292D51c89E28178ade" target="_blank" rel="noopener" title="0x52182d80c860fBE0132f02292D51c89E28178ade">0x5218…8ade</a></div><p data-ward-hint>Only trust the address posted here.</p></div>
     </div>
     <div class="note rv"><span class="sign" aria-hidden="true">!</span><div><b>Unaudited. Start small.</b> The contracts are tested, but no outside firm has reviewed them yet. At launch each vault can take at most 1 ETH, 1 WETH and 2,500 USDG through the deposit router. Only deposit what you can afford to lose.</div></div>
   </div>
@@ -429,9 +429,9 @@
   </div>
 </footer>
 
-<script src="js/config.js"></script>
-<script src="js/live.js"></script>
-<script src="js/site.js"></script>
+<script src="js/config.js?v=launch1"></script>
+<script src="js/live.js?v=launch1"></script>
+<script src="js/site.js?v=launch1"></script>
 <script src="js/home.js"></script>
 </body>
 </html>
