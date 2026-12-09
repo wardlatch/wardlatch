@@ -118,7 +118,7 @@
 
     <section class="pf-sec" id="live">
       <h2><span class="num">03</span>Run the checks yourself</h2>
-      <p>These read the chain and Sourcify straight from your browser. No wallet, nothing is signed or sent. The last check builds a withdrawal from the test vault signed only by the owner wallet, without the post-quantum signature, and asks the vault what it would do.</p>
+      <p>These read the chain and Sourcify straight from your browser. No wallet, nothing is signed or sent. One check builds a withdrawal from the test vault signed only by the owner wallet, without the post-quantum signature, and asks the vault what it would do. The last four send the test agent&rsquo;s swaps to the Gate as calls: over its cap, below its price floor, in a pool it may not use, and in a token it may not spend. To make them testable at any time, the call gives the vault 1 ETH and keeps the agent&rsquo;s lease open, and the floor check sets the floor to 1,500 USDG per ETH, just above the market. These changes exist only inside the call.</p>
       <div class="live">
         <div class="head"><b>Live checks</b><span id="live-when">not run yet</span><button class="btn blue sm" id="run" type="button">Run the checks</button></div>
         <div class="checks" id="checks"></div>
@@ -141,7 +141,7 @@
       <p>What this page cannot show you today.</p>
       <div class="gap">
         <div><i>1</i><span><b>No third-party audit.</b> The contracts have unit tests, fork tests against Robinhood Chain mainnet and an internal security review, but no outside firm has reviewed them. Only deposit what you can afford to lose.</span></div>
-        <div><i>2</i><span><b>Spending caps and price floors refusing a real trade.</b> Tested on a mainnet fork, not yet with real funds on mainnet.</span></div>
+        <div><i>2</i><span><b>A cap or floor refusal as a sent transaction.</b> The refusals above run against live mainnet contracts as calls with a simulated balance, not as transactions that failed on chain.</span></div>
         <div><i>3</i><span><b>The buyback burner.</b> It is deployed after $WRDL launches, so it reads &ldquo;pending deploy&rdquo; above until then.</span></div>
         <div><i>4</i><span><b>Modules marked coming soon</b> (lending, yield, bridges, perps, guardian recovery and the rest) are not deployed and not live.</span></div>
       </div>
@@ -168,6 +168,6 @@
 <script src="js/config.js"></script>
 <script src="js/abi.js"></script>
 <script src="js/site.js"></script>
-<script src="js/proof.js?v=3"></script>
+<script src="js/proof.js?v=4"></script>
 </body>
 </html>

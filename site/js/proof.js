@@ -7,6 +7,12 @@
   var EXP = CFG.explorer || "https://robinhoodchain.blockscout.com";
   var VAULT = "0x79f19b8489B1bf1D79B18526473eaC2525ADC6B0";
   var OWNER = "0x32670E0c3566E2B37E533F6A74D3d5dac8CA6fDE";
+  var AGENT = "0xA44794c2d7cE73b89cCB3e782b271aa4DcE1842B";
+  var ETH = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+  // Gate storage slots for this vault + agent (checked against eth_getStorageAt): agentUntil[vault][agent]
+  // and minRate[vault][ETH][USDG]. The refusal checks override them in the eth_call only; nothing is sent.
+  var SLOT_LEASE = "0xfbb7887fac00acb5c4f34665361342f0f5e856770e5796e683bbd28e13a84c36";
+  var SLOT_FLOOR = "0xfaaab69f71d33431998a6e680fc1eb62bba9787644a463a549adba6582b5d8a5";
   var EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   var short = function (a) { return a.slice(0, 6) + "…" + a.slice(-4); };
 
@@ -87,6 +93,10 @@
     row("vault", "Test vault was made by the Wardlatch factory");
     row("pq", "Test vault has the post-quantum lock on");
     row("refuse", "Owner wallet alone cannot withdraw (expect BadPq)");
+    row("cap", "Agent swap over its daily cap is refused (expect CapExceeded)");
+    row("floor", "Agent swap below the price floor is refused (expect BelowMinRate)");
+    row("market", "Agent swap in a pool the owner did not allow is refused (expect MarketNotAllowed)");
+    row("nocap", "Agent spending a token with no cap is refused (expect NoCap)");
     Object.keys(rows).forEach(function (k) { set(k, "run", "checking…"); });
     // Sourcify does not need the chain RPC, so it runs even when the RPC is blocked
     Promise.all(srcNames.map(function (k) {
@@ -108,6 +118,23 @@
         ["eth_call", [{ to: VAULT, data: vI.encodeFunctionData("pqNext", []) }, "latest"]],
         ["eth_call", [{ from: OWNER, to: VAULT, data: runData }, "latest"]]
       ]);
+    // Agent refusals: gate.execute from the agent wallet as an eth_call. The vault is given 1 ETH and the agent's
+    // lease is kept open in the simulation (the test vault holds dust and the lease ran for one day).
+    var gI = new ethers.Interface(A.WardGate), co = ethers.AbiCoder.defaultAbiCoder();
+    var pad = function (n) { return ethers.zeroPadValue(ethers.toBeHex(n), 32); };
+    var swap = function (tin, tout, fee, amt) { return co.encode(["uint8", "bytes"], [0, co.encode(["tuple(address,address,uint24,uint256,uint256)"], [[tin, tout, fee, amt, 0n]])]); };
+    var lease = {}; lease[SLOT_LEASE] = pad(4102444800n);
+    var withFloor = Object.assign({}, lease); withFloor[SLOT_FLOOR] = pad(1500n * 10n ** 24n); // 1,500 USDG per ETH
+    var ov = function (diff, funded) { var o = {}; o[C.gate] = { stateDiff: diff }; if (funded) o[VAULT] = { balance: "0xde0b6b3a7640000" }; return o; };
+    var agentCall = function (data, o) { return ["eth_call", [{ from: AGENT, to: C.gate, data: gI.encodeFunctionData("execute", [VAULT, [[C.uniswapAdapter, data]]]) }, "latest", o]]; };
+    var AG = [
+      ["cap", "CapExceeded", agentCall(swap(ETH, USDG, 500, 2n * 10n ** 15n), ov(lease, true))],
+      ["floor", "BelowMinRate", agentCall(swap(ETH, USDG, 500, 4n * 10n ** 14n), ov(withFloor, true))],
+      ["market", "MarketNotAllowed", agentCall(swap(ETH, USDG, 3000, 10n ** 13n), ov(lease, false))],
+      ["nocap", "NoCap", agentCall(swap(USDG, ETH, 500, 50000n), ov(lease, false))]
+    ];
+    var agBase = reqs.length;
+    reqs = reqs.concat(AG.map(function (x) { return x[2]; }));
     var got;
     try { got = await batchAny(reqs); } catch (e) {
       Object.keys(rows).forEach(function (k) { if (k !== "src") set(k, "bad", "skipped: no RPC answer"); });
@@ -145,6 +172,19 @@
         try { name = vI.parseError(data).name; } catch (_) { name = (ref.error && ref.error.message) || "reverted"; }
         set("refuse", name === "BadPq" ? "ok" : "bad", "refused with " + name);
       }
+      var fmtE = function (w) { return ethers.formatEther(w); };
+      AG.forEach(function (x, i) {
+        var res = r[agBase + i];
+        if (ok(res)) { set(x[0], "bad", "accepted: the Gate did not refuse it"); return; }
+        var d = res.error && (res.error.data && (res.error.data.data || res.error.data)), e = null;
+        try { e = gI.parseError(d); } catch (_) {}
+        if (!e) { set(x[0], "bad", (res.error && res.error.message) || "reverted"); return; }
+        var info = e.name === "CapExceeded" ? fmtE(e.args[1]) + " ETH would be used, cap " + fmtE(e.args[2]) + " ETH/day"
+          : e.name === "BelowMinRate" ? (Number(e.args[1]) / 1e6).toFixed(4) + " USDG for " + fmtE(e.args[0]) + " ETH, floor needs " + (Number(e.args[2]) / 1e6).toFixed(4) + " (floor set to 1,500 in the call)"
+          : e.name === "MarketNotAllowed" ? "ETH/USDG 0.3% pool is not on the list"
+          : e.name === "NoCap" ? "USDG has no cap for this agent" : "";
+        set(x[0], e.name === x[1] ? "ok" : "bad", "refused with " + e.name + (info ? " · " + info : ""));
+      });
       $("#live-when").textContent = "checked " + new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
     } catch (e) {
       Object.keys(rows).forEach(function (k) { if (k !== "src" && rows[k].classList.contains("run")) set(k, "bad", "could not read the answer"); });
