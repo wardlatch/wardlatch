@@ -46,12 +46,32 @@
     el.children[0].textContent = state === "ok" ? "✓" : state === "bad" ? "✕" : "…";
     el.children[2].textContent = detail || "";
   }
-  function provider() {
-    var urls = [NET.rpc, NET.rpcFallback ? new URL(NET.rpcFallback, location.href).href : null].filter(Boolean);
-    var net = new ethers.Network("robinhood", 4663);
-    return urls.reduce(function (p, u) {
-      return p.catch(function () { var pr = new ethers.JsonRpcProvider(u, net, { staticNetwork: net }); return pr.getBlockNumber().then(function () { return pr; }); });
-    }, Promise.reject(new Error("start")));
+  // One JSON-RPC batch per endpoint: the public RPC rate-limits hard, so the whole check is a single request.
+  // Tries the public RPC first, then the site's relay (/rpc/mainnet) for networks that block the RPC host.
+  function endpoints() {
+    return [NET.rpc, NET.rpcFallback ? new URL(NET.rpcFallback, location.href).href : null].filter(Boolean);
+  }
+  async function batch(url, reqs) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 20000);
+    try {
+      var body = reqs.map(function (r, i) { return { jsonrpc: "2.0", id: i + 1, method: r[0], params: r[1] }; });
+      var res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var out = await res.json();
+      if (!Array.isArray(out)) throw new Error("not a batch answer");
+      var byId = {}; out.forEach(function (x) { byId[x.id] = x; });
+      return reqs.map(function (r, i) { return byId[i + 1] || { error: { message: "missing answer" } }; });
+    } finally { clearTimeout(timer); }
+  }
+  async function batchAny(reqs) {
+    var urls = endpoints(), last;
+    for (var i = 0; i < urls.length; i++) {
+      for (var t = 0; t < 3; t++) {
+        try { return { via: i ? "relay" : "public RPC", res: await batch(urls[i], reqs) }; }
+        catch (e) { last = e; if (!/HTTP 429|HTTP 5/.test(String(e && e.message))) break; await new Promise(function (s) { setTimeout(s, 800 * (t + 1)); }); }
+      }
+    }
+    throw last || new Error("no RPC");
   }
 
   async function run() {
@@ -77,48 +97,57 @@
       var miss = srcNames.filter(function (k, i) { return !res[i]; });
       set("src", n === srcNames.length ? "ok" : "bad", n + " of " + srcNames.length + " exact match" + (miss.length ? " · not: " + miss.join(", ") : ""));
     });
-    var p;
-    try { p = await provider(); } catch (e) {
-      Object.keys(rows).forEach(function (k) { if (k !== "src") set(k, "bad", "skipped: no RPC"); });
-      set("rpc", "bad", "your network blocks rpc.mainnet.chain.robinhood.com");
-      $("#live-when").textContent = "RPC blocked on this network: try another network or a VPN";
+    var A = window.WARD_ABI;
+    var fI = new ethers.Interface(A.WardFactory), vI = new ethers.Interface(A.WardVault);
+    var runData = vI.encodeFunctionData("run", [[{ target: OWNER, value: 10n ** 13n, data: "0x" }], "0x"]);
+    var reqs = [["eth_chainId", []], ["eth_blockNumber", []]]
+      .concat(names.map(function (k) { return ["eth_getCode", [C[k], "latest"]]; }))
+      .concat([
+        ["eth_call", [{ to: C.factory, data: fI.encodeFunctionData("isVault", [VAULT]) }, "latest"]],
+        ["eth_call", [{ to: VAULT, data: vI.encodeFunctionData("pqLocked", []) }, "latest"]],
+        ["eth_call", [{ to: VAULT, data: vI.encodeFunctionData("pqNext", []) }, "latest"]],
+        ["eth_call", [{ from: OWNER, to: VAULT, data: runData }, "latest"]]
+      ]);
+    var got;
+    try { got = await batchAny(reqs); } catch (e) {
+      Object.keys(rows).forEach(function (k) { if (k !== "src") set(k, "bad", "skipped: no RPC answer"); });
+      set("rpc", "bad", "RPC unreachable or rate-limited: try again in a minute");
+      $("#live-when").textContent = "RPC did not answer";
       btn.disabled = false; btn.textContent = "Run again"; return;
     }
     try {
-      var cid = (await p.getNetwork()).chainId;
-      set("rpc", cid === 4663n ? "ok" : "bad", "chain " + cid + " · block " + (await p.getBlockNumber()).toLocaleString("en-US"));
+      var r = got.res, ok = function (x) { return x && !x.error; };
+      var cid = ok(r[0]) ? parseInt(r[0].result, 16) : 0;
+      set("rpc", cid === 4663 ? "ok" : "bad", "chain " + cid + " · block " + parseInt(r[1].result, 16).toLocaleString("en-US") + " · via " + got.via);
 
-      var codes = await Promise.all(names.map(function (k) { return p.getCode(C[k]); }));
-      var missing = names.filter(function (k, i) { return codes[i] === "0x"; });
+      var codes = names.map(function (k, i) { var x = r[2 + i]; return ok(x) ? x.result : null; });
+      var missing = names.filter(function (k, i) { return !codes[i] || codes[i] === "0x"; });
       set("code", missing.length ? "bad" : "ok", missing.length ? "missing: " + missing.join(", ") : names.length + " of " + names.length + " have code");
 
       var impl = C.vaultImplementation.slice(2).toLowerCase();
-      var rcode = codes[names.indexOf("researchVault")].toLowerCase();
+      var rcode = String(codes[names.indexOf("researchVault")] || "").toLowerCase();
       var isClone = rcode === "0x363d3d373d3d3d363d73" + impl + "5af43d82803e903d91602b57fd5bf3";
       set("clone", isClone ? "ok" : "bad", isClone ? "EIP-1167 clone → " + short(C.vaultImplementation) : "unexpected code");
 
-      var A = window.WARD_ABI;
-      var factory = new ethers.Contract(C.factory, A.WardFactory, p);
-      var isV = await factory.isVault(VAULT);
-      set("vault", isV ? "ok" : "bad", "isVault(" + short(VAULT) + ") = " + isV);
+      var base = 2 + names.length;
+      var isV = ok(r[base]) && fI.decodeFunctionResult("isVault", r[base].result)[0];
+      set("vault", isV ? "ok" : "bad", "isVault(" + short(VAULT) + ") = " + !!isV);
 
-      var vault = new ethers.Contract(VAULT, A.WardVault, p);
-      var locked = await vault.pqLocked(), used = await vault.pqNext();
-      set("pq", locked ? "ok" : "bad", "pqLocked = " + locked + " · signatures used = " + used);
+      var locked = ok(r[base + 1]) && vI.decodeFunctionResult("pqLocked", r[base + 1].result)[0];
+      var used = ok(r[base + 2]) ? vI.decodeFunctionResult("pqNext", r[base + 2].result)[0] : "?";
+      set("pq", locked ? "ok" : "bad", "pqLocked = " + !!locked + " · signatures used = " + used);
 
-      var calls = [{ target: OWNER, value: 10n ** 13n, data: "0x" }];
-      try {
-        await vault.run.staticCall(calls, "0x", { from: OWNER });
-        set("refuse", "bad", "accepted: the lock did not refuse it");
-      } catch (e) {
-        var data = e && (e.data || (e.info && e.info.error && e.info.error.data));
+      var ref = r[base + 3];
+      if (ok(ref)) set("refuse", "bad", "accepted: the lock did not refuse it");
+      else {
+        var data = ref.error && (ref.error.data && (ref.error.data.data || ref.error.data));
         var name = "";
-        try { name = vault.interface.parseError(data).name; } catch (_) { name = (e && e.shortMessage) || "reverted"; }
+        try { name = vI.parseError(data).name; } catch (_) { name = (ref.error && ref.error.message) || "reverted"; }
         set("refuse", name === "BadPq" ? "ok" : "bad", "refused with " + name);
       }
       $("#live-when").textContent = "checked " + new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
     } catch (e) {
-      Object.keys(rows).forEach(function (k) { if (k !== "src" && rows[k].classList.contains("run")) set(k, "bad", "the RPC stopped answering"); });
+      Object.keys(rows).forEach(function (k) { if (k !== "src" && rows[k].classList.contains("run")) set(k, "bad", "could not read the answer"); });
       $("#live-when").textContent = "RPC error, try again";
     }
     btn.disabled = false; btn.textContent = "Run again";

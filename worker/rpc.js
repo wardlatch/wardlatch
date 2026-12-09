@@ -2,9 +2,11 @@
 // ISP blocks the RPC hostname: the site only uses it after the public RPC fails. Only read calls and signed
 // transactions pass; nothing here holds a key. Every other request is served from the static site (./site);
 // wrangler.jsonc runs this script for /rpc/* only.   Deploy from the WARDLATCH folder:  npx wrangler deploy
+// Tried in order: the official RPC rate-limits Cloudflare's shared egress IPs hard, so on 429/5xx/network errors
+// the relay moves on to public mirrors of the same chain.
 const UPSTREAM = {
-  mainnet: "https://rpc.mainnet.chain.robinhood.com",
-  testnet: "https://rpc.testnet.chain.robinhood.com",
+  mainnet: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com", "https://robinhood.drpc.org"],
+  testnet: ["https://rpc.testnet.chain.robinhood.com"],
 };
 const ALLOWED = new Set([
   "eth_chainId", "net_version", "eth_blockNumber", "eth_getBlockByNumber", "eth_getBlockByHash", "eth_call",
@@ -21,8 +23,8 @@ async function rpc(request, net, env = {}) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   // Optional private upstream (e.g. an Alchemy/Chainstack URL with key) as a Worker secret RPC_MAINNET / RPC_TESTNET;
   // the public RPC rate-limits Cloudflare's shared egress IPs hard.
-  const up = (UPSTREAM[net] && env[`RPC_${net.toUpperCase()}`]) || UPSTREAM[net];
-  if (!up) return json({ error: "unknown network" }, 404);
+  if (!UPSTREAM[net]) return json({ error: "unknown network" }, 404);
+  const ups = [env[`RPC_${net.toUpperCase()}`], ...UPSTREAM[net]].filter(Boolean);
   if (request.method !== "POST") return json({ error: "POST a JSON-RPC request" }, 405);
   const text = await request.text();
   if (text.length > MAX_BODY) return json({ error: "request too large" }, 413);
@@ -46,14 +48,22 @@ async function rpc(request, net, env = {}) {
     if (hit) return reply(withIds(await hit.json(), calls, Array.isArray(body)), 200, "HIT");
   }
 
-  // Retry rate limits and upstream hiccups with backoff (a signed transaction is safe to re-send as is).
+  // Rate limits and upstream hiccups: move to the next upstream, then go round once more after a short pause
+  // (a signed transaction is safe to re-send as is).
   let r, out;
-  for (let i = 0; i < 5; i++) {
-    try {
-      r = await fetch(up, { method: "POST", headers: { "content-type": "application/json" }, body: text });
-      if (r.status !== 429 && r.status < 500) break;
-    } catch { r = null; }
-    if (i < 4) await new Promise((s) => setTimeout(s, 300 * 2 ** i + Math.random() * 300)); // ≈ 0.3, 0.6, 1.2, 2.4 s
+  outer: for (let round = 0; round < 2; round++) {
+    for (const up of ups) {
+      try {
+        r = await fetch(up, { method: "POST", headers: { "content-type": "application/json" }, body: text });
+        if (r.status === 200) {
+          const peek = await r.clone().json().catch(() => null);
+          const items = Array.isArray(peek) ? peek : [peek];
+          // some mirrors answer rate limits with HTTP 200 and a JSON-RPC error: treat those as a miss too
+          if (peek && !items.some((x) => x && x.error && /rate|too many|limit/i.test(String(x.error.message)))) break outer;
+        } else if (r.status !== 429 && r.status < 500) break outer;
+      } catch { r = null; }
+    }
+    if (round === 0) await new Promise((s) => setTimeout(s, 400 + Math.random() * 400));
   }
   if (!r) return json(rpcErr(null, "upstream unreachable"), 502);
   if (r.status !== 200) return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
