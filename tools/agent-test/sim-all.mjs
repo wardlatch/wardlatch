@@ -13,7 +13,7 @@ const pad=n=>ethers.zeroPadValue(ethers.toBeHex(n),32);
 const lease={[LEASE]:pad(4102444800n)}; // 2100-01-01
 const cases=[
  ["over cap", swap(ETH,USDG,500,2000000000000000n), {[V]:{balance:"0xde0b6b3a7640000"},[GATE]:{stateDiff:{...lease}}}],
- ["below floor", swap(ETH,USDG,500,400000000000000n), {[V]:{balance:"0xde0b6b3a7640000"},[GATE]:{stateDiff:{...lease,[FLOOR]:pad(2000n*10n**27n)}}}],
+ ["below floor", swap(ETH,USDG,500,400000000000000n), {[V]:{balance:"0xde0b6b3a7640000"},[GATE]:{stateDiff:{...lease,[FLOOR]:pad(1500n*10n**24n)}}}],
  ["unapproved pool", swap(ETH,USDG,3000,10000000000000n), {[GATE]:{stateDiff:{...lease}}}],
  ["uncapped token", swap(USDG,ETH,500,50000n), {[GATE]:{stateDiff:{...lease}}}],
 ];
