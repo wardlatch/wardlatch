@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof · Wardlatch</title>
+<meta name="description" content="Everything Wardlatch claims, with a link you can check: source-verified contracts, a mainnet test run with real funds, the post-quantum lock refusing a wallet-only command, and open-source packages.">
+<link rel="canonical" href="https://wardlatch.xyz/proof">
+<meta name="theme-color" content="#f6f5f1">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wardlatch">
+<meta property="og:url" content="https://wardlatch.xyz/proof">
+<meta property="og:title" content="Wardlatch proof">
+<meta property="og:description" content="Verified contracts, real mainnet transactions and live checks you can run yourself.">
+<meta property="og:image" content="https://wardlatch.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Wardlatch">
+<meta name="twitter:title" content="Wardlatch proof">
+<meta name="twitter:description" content="Verified contracts, real mainnet transactions and live checks you can run yourself.">
+<meta name="twitter:image" content="https://wardlatch.xyz/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.pf-sec{padding:34px 0 10px}
+.pf-sec>h2{font-size:clamp(28px,3.6vw,40px);font-weight:750;letter-spacing:-.03em;line-height:1.05;display:flex;align-items:center;gap:14px}
+.pf-sec>h2 .num{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;padding:6px 10px;border-radius:10px;background:var(--ink);color:#fff}
+.pf-sec>p{color:var(--ink2);max-width:760px;margin-top:12px;font-size:17px;line-height:1.55}
+.tl{margin-top:24px;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 0 var(--line2)}
+.step .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.step .ic.ok{background:var(--mint);color:#0e3a2e}.step .ic.no{background:var(--coral);color:#fff}
+.step h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.step p{color:var(--ink2);font-size:14.5px;margin-top:3px;line-height:1.45}
+.step .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.step .meta span{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;padding:4px 8px;border-radius:8px;background:var(--cream);color:var(--ink2)}
+.step .tx{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--cobalt);display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;background:var(--cobalt-t);white-space:nowrap}
+.step .tx svg{width:14px;height:14px}
+@media(max-width:720px){.step{grid-template-columns:40px 1fr}.step .tx{grid-column:2}}
+.live{margin-top:22px;background:var(--ink);color:#f6f5f1;border-radius:26px;padding:22px 24px;box-shadow:0 24px 50px -24px rgba(0,0,0,.45),inset 0 -8px 0 #000}
+.live .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.live .head b{font-size:20px;letter-spacing:-.01em}
+.live .head span{font-family:var(--mono);font-size:12px;color:#9a9a9a;letter-spacing:.05em}
+.live .head .btn{margin-left:auto}
+.checks{margin-top:16px;display:grid;gap:8px}
+.chk{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#1c1c1c;font-size:15px}
+.chk i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:#333;color:#aaa}
+.chk.ok i{background:var(--mint);color:#0e3a2e}.chk.bad i{background:var(--coral);color:#fff}.chk.run i{background:var(--butter);color:#111}
+.chk code{font-family:var(--mono);font-size:12.5px;color:#cfcfcf;background:none;border:0;padding:0;text-align:right;word-break:break-all}
+.live .foot{margin-top:12px;font-family:var(--mono);font-size:12px;color:#8a8a8a;line-height:1.5}
+.pkgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:22px}
+.pkg{display:block;text-decoration:none;color:var(--ink);padding:18px 20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 0 var(--line2);transition:transform .15s}
+.pkg:hover{transform:translateY(-2px)}
+.pkg .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;color:var(--ink3);text-transform:uppercase}
+.pkg b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.pkg small{display:block;color:var(--ink2);font-size:14px;margin-top:4px}
+.gap{margin-top:22px;display:grid;gap:10px}
+.gap div{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:16px;background:var(--panel);border:1px dashed #d8d4c8;font-size:15.5px;line-height:1.5}
+.gap i{flex:none;width:24px;height:24px;border-radius:8px;background:var(--cream);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--ink3);margin-top:1px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Wardlatch home"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch <span class="tag">Proof</span></a>
+      <ul id="navlinks">
+        <li><a href="index.html#modules">Modules</a></li>
+        <li><a href="index.html#agents">For agents</a></li>
+        <li><a href="index.html#token">Token</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="proof.html" aria-current="page">Proof</a></li>
+        <li><a href="https://github.com/wardlatch/wardlatch" target="_blank" rel="noopener">GitHub</a></li>
+        <li class="only-m"><a href="app.html">Open the app</a></li>
+      </ul>
+      <div class="soc">
+        <a class="soc-btn" href="https://x.com/Wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2z"/></svg></a>
+        <a class="soc-btn tg" href="https://t.me/wardlatch" target="_blank" rel="noopener" aria-label="Wardlatch on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 4.3 18.9 19.04c-.23 1.02-.83 1.27-1.69.79l-4.66-3.43-2.25 2.16c-.25.25-.46.46-.94.46l.34-4.74 8.62-7.79c.37-.33-.08-.52-.58-.19L7.09 13.03l-4.59-1.43c-1-.31-1.02-1 .21-1.48L20.65 3.2c.83-.3 1.56.2 1.29 1.1z"/></svg></a>
+      </div>
+      <a class="btn blue sm" href="app.html">Open the app
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <header class="doc-hero">
+      <span class="eyebrow"><i></i>Proof &middot; Robinhood Chain mainnet &middot; id 4663</span>
+      <h1>Don&rsquo;t trust us. Check it.</h1>
+      <p class="lede">Every claim on this site, with a link you can open or a check you can run from this page. If something is not on this page, treat it as not proven yet.</p>
+      <div class="kv">
+        <div><span class="mono">CONTRACTS</span><b>7 verified</b><small>Exact source match on Sourcify, plus the research vault, a clone of the verified vault.</small></div>
+        <div><span class="mono">MAINNET TEST</span><b>7 transactions</b><small>Real funds, 8 Dec 2026, owner and agent wallets.</small></div>
+        <div><span class="mono">OPEN SOURCE</span><b>2 npm packages</b><small>MCP server and SDK, code on GitHub.</small></div>
+        <div><span class="mono">THIRD-PARTY AUDIT</span><b>None yet</b><small>Unaudited. Deposits through the app are capped per vault.</small></div>
+      </div>
+    </header>
+
+    <section class="pf-sec" id="contracts">
+      <h2><span class="num">01</span>Verified contracts</h2>
+      <p>The deployed bytecode of every contract below matches its published source exactly (Sourcify &ldquo;exact match&rdquo;, which Blockscout shows as verified). The research vault is the one exception by design: it is a minimal clone (EIP-1167) of the verified vault implementation, like every user vault. Nothing is upgradeable, and the factory and the Gate have no admin. The live checks further down confirm all of this again from your browser.</p>
+      <div class="table" data-contracts style="margin-top:22px"></div>
+    </section>
+
+    <section class="pf-sec" id="test">
+      <h2><span class="num">02</span>Mainnet test with real funds</h2>
+      <p>Before launch we ran the whole flow on Robinhood Chain mainnet: an owner wallet, a separate agent wallet and the post-quantum lock. Each step links to its transaction on the explorer. Test vault <a data-addr="0x79f19b8489B1bf1D79B18526473eaC2525ADC6B0" href="#"></a>, owner <a data-addr="0x32670E0c3566E2B37E533F6A74D3d5dac8CA6fDE" href="#"></a>, agent <a data-addr="0xA44794c2d7cE73b89cCB3e782b271aa4DcE1842B" href="#"></a>.</p>
+      <div class="tl" id="timeline"></div>
+    </section>
+
+    <section class="pf-sec" id="live">
+      <h2><span class="num">03</span>Run the checks yourself</h2>
+      <p>These read the chain and Sourcify straight from your browser. No wallet, nothing is signed or sent. The last check builds a withdrawal from the test vault signed only by the owner wallet, without the post-quantum signature, and asks the vault what it would do.</p>
+      <div class="live">
+        <div class="head"><b>Live checks</b><span id="live-when">not run yet</span><button class="btn blue sm" id="run" type="button">Run the checks</button></div>
+        <div class="checks" id="checks"></div>
+        <div class="foot">RPC: rpc.mainnet.chain.robinhood.com &middot; Sourcify: sourcify.dev/server/v2 &middot; read-only calls only</div>
+      </div>
+    </section>
+
+    <section class="pf-sec" id="code">
+      <h2><span class="num">04</span>Open source and packages</h2>
+      <p>The contracts, the site, the MCP server and the SDK are public. The packages point at the verified mainnet contracts above by default.</p>
+      <div class="pkgs">
+        <a class="pkg" href="https://github.com/wardlatch/wardlatch" target="_blank" rel="noopener"><span class="k">GitHub</span><b>wardlatch/wardlatch</b><small>Contracts, tests, site, MCP and SDK. MIT.</small></a>
+        <a class="pkg" href="https://www.npmjs.com/package/@wardlatch/mcp" target="_blank" rel="noopener"><span class="k">npm</span><b>@wardlatch/mcp</b><small><code>npx -y @wardlatch/mcp</code></small></a>
+        <a class="pkg" href="https://www.npmjs.com/package/@wardlatch/sdk" target="_blank" rel="noopener"><span class="k">npm</span><b>@wardlatch/sdk</b><small><code>npm i @wardlatch/sdk</code></small></a>
+      </div>
+    </section>
+
+    <section class="pf-sec" id="not-yet">
+      <h2><span class="num">05</span>Not proven yet</h2>
+      <p>What this page cannot show you today.</p>
+      <div class="gap">
+        <div><i>1</i><span><b>No third-party audit.</b> The contracts have unit tests, fork tests against Robinhood Chain mainnet and an internal security review, but no outside firm has reviewed them. Only deposit what you can afford to lose.</span></div>
+        <div><i>2</i><span><b>Spending caps and price floors refusing a real trade.</b> Tested on a mainnet fork, not yet with real funds on mainnet.</span></div>
+        <div><i>3</i><span><b>The buyback burner.</b> It is deployed after $WRDL launches, so it reads &ldquo;pending deploy&rdquo; above until then.</span></div>
+        <div><i>4</i><span><b>Modules marked coming soon</b> (lending, yield, bridges, perps, guardian recovery and the rest) are not deployed and not live.</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><b></b><b></b><b></b></span>Wardlatch</a>
+        <p>A post-quantum modular vault for AI agents on Robinhood Chain. Your agent runs the money. You hold the latch.</p>
+      </div>
+      <div><h5>Product</h5><ul><li><a href="index.html#modules">Modules</a></li><li><a href="docs.html#gate">The Gate</a></li><li><a href="docs.html#pq">Post-quantum lock</a></li><li><a href="app.html">Open the app</a></li></ul></div>
+      <div><h5>Build</h5><ul><li><a href="docs.html#agents">MCP server</a></li><li><a href="docs.html#contracts">Contracts</a></li><li><a href="proof.html">Proof</a></li><li><a href="https://github.com/wardlatch/wardlatch" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+      <div><h5>$WRDL</h5><ul><li><a href="docs.html#fees">Fees &amp; burns</a></li><li><a href="index.html#token">Token</a></li><li><a href="https://x.com/Wardlatch" target="_blank" rel="noopener">X</a></li><li><a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a></li></ul></div>
+    </div>
+    <div class="legal"><span>&copy; 2026 Wardlatch. Unaudited software. Use at your own risk.</span><span>Chain 4663 &middot; Robinhood Chain</span></div>
+  </div>
+</footer>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/abi.js"></script>
+<script src="js/site.js"></script>
+<script src="js/proof.js"></script>
+</body>
+</html>

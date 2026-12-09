@@ -61,7 +61,7 @@ code,kbd{font-family:var(--mono);font-size:.88em}
 .logo-mark b:nth-child(1){background:var(--cobalt)}.logo-mark b:nth-child(2){background:var(--coral);margin-right:5px}.logo-mark b:nth-child(3){background:var(--butter)}
 .logo .tag{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
-.nav ul a{display:block;padding:9px 14px;border-radius:12px;text-decoration:none;font-size:15.5px;color:var(--ink2);font-weight:500;transition:background .2s,color .2s}
+.nav ul a{display:block;white-space:nowrap;padding:9px 14px;border-radius:12px;text-decoration:none;font-size:15.5px;color:var(--ink2);font-weight:500;transition:background .2s,color .2s}
 .nav ul a:hover,.nav ul a[aria-current="page"]{background:var(--panel2);color:var(--ink)}
 .nav ul .only-m{display:none}
 .nav .menu-btn{display:none;margin-left:auto;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--panel);cursor:pointer;box-shadow:0 3px 0 var(--line2);flex:none}
@@ -248,7 +248,8 @@ footer{padding:80px 0 50px}
 .soc-btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--line2)}
 .soc-btn:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
 
-@media (max-width:900px){
+/* the nav has 6 links: fold it into the menu before the links start to wrap */
+@media (max-width:1120px){
   .nav .soc{margin-left:auto}
   .nav .soc~.menu-btn{margin-left:0}
   .nav ul{display:none;position:absolute;left:0;right:0;top:calc(100% + 10px);flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--sh-2)}
@@ -257,6 +258,8 @@ footer{padding:80px 0 50px}
   .nav ul .only-m a{background:var(--cobalt);color:#fff;font-weight:600;margin-top:4px}
   .nav .menu-btn{display:block}
   .nav .bar>.btn{display:none}
+}
+@media (max-width:900px){
   .cta-band{grid-template-columns:1fr;padding:48px 32px}
   .cta-band .ctas{justify-content:flex-start}
   .foot{grid-template-columns:1fr 1fr}
