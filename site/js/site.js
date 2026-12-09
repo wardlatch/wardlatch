@@ -205,8 +205,10 @@
       heroCa.textContent = list.ward;
       heroCa.title = list.ward;
       if (heroCopy) { heroCopy.disabled = false; heroCopy.setAttribute("data-copy", list.ward); heroCopy.title = "Copy the contract address"; }
-      var heroHint = $(".tb-hint");
-      if (heroHint) heroHint.innerHTML = 'Live on Pons. Check every digit against this site, <a href="https://x.com/Wardlatch" target="_blank" rel="noopener">@Wardlatch</a> and <a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a> before you trade.';
+      var heroHint = $(".tb-hint"), buy = LIVE.buy_url || "https://www.ponsfamily.com/launchpad/" + list.ward;
+      if (heroHint) heroHint.innerHTML = 'Live on Robinhood Chain. <a href="' + esc(buy) + '" target="_blank" rel="noopener">Buy on Pons</a>' +
+        (LIVE.chart_url ? ' &middot; <a href="' + esc(LIVE.chart_url) + '" target="_blank" rel="noopener">Chart</a>' : "") +
+        (LIVE.status ? "<br>" + esc(LIVE.status) : "") + '<br> Check every digit against this site, <a href="https://x.com/Wardlatch" target="_blank" rel="noopener">@Wardlatch</a> and <a href="https://t.me/wardlatch" target="_blank" rel="noopener">Telegram</a> before you trade.';
     }
     var burnEl = $("[data-burned]");
     if (!burnEl || !isAddr(list.burner) || typeof BigInt === "undefined" || !window.fetch) return;
@@ -219,6 +221,31 @@
     })(0);
   }
 
+  // Live values from Supabase (table site_config, read-only for the public; see supabase/site_config.sql), so the
+  // CA and the burner can be set at launch without a redeploy. js/live.js holds the project URL and PUBLIC key.
+  var LIVE = {};
+  function loadLive() {
+    var L = window.WARD_LIVE || {}, base = String(L.supabaseUrl || "").replace(/\/+$/, ""), key = String(L.supabaseKey || "");
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) || !key || !window.fetch) return;
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 6000);
+    var h = key.indexOf("sb_") === 0 ? { apikey: key } : { apikey: key, Authorization: "Bearer " + key };
+    fetch(base + "/rest/v1/site_config?select=key,value", { headers: h, cache: "no-store", signal: ctl && ctl.signal })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (t) clearTimeout(t);
+        var v = {}; (rows || []).forEach(function (r) { if (r && typeof r.key === "string") v[r.key] = String(r.value || "").trim(); });
+        var net = mainnet(); if (!net) return;
+        net.contracts = net.contracts || {};
+        var changed = false;
+        if (isAddr(v.ca)) { net.contracts.ward = v.ca; changed = true; }
+        if (isAddr(v.burner)) { net.contracts.burner = v.burner; changed = true; }
+        if (/^https:\/\//.test(v.buy_url || "")) LIVE.buy_url = v.buy_url;
+        if (/^https:\/\//.test(v.chart_url || "")) LIVE.chart_url = v.chart_url;
+        if (v.status) LIVE.status = v.status.slice(0, 120);
+        if (changed) { renderContracts(); initToken(); }
+      }, function () { if (t) clearTimeout(t); });
+  }
+
   function boot() {
     initNav();
     initCopy();
@@ -226,6 +253,7 @@
     initPress();
     renderContracts();
     initToken();
+    loadLive();
     initToc();
     initReveal();
   }
