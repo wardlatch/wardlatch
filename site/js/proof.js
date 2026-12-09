@@ -68,8 +68,23 @@
     row("pq", "Test vault has the post-quantum lock on");
     row("refuse", "Owner wallet alone cannot withdraw (expect BadPq)");
     Object.keys(rows).forEach(function (k) { set(k, "run", "checking…"); });
+    // Sourcify does not need the chain RPC, so it runs even when the RPC is blocked
+    Promise.all(srcNames.map(function (k) {
+      return fetch("https://sourcify.dev/server/v2/contract/4663/" + C[k]).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.match === "exact_match"; }).catch(function () { return null; });
+    })).then(function (res) {
+      if (res.every(function (x) { return x === null; })) { set("src", "bad", "could not reach sourcify.dev"); return; }
+      var n = res.filter(Boolean).length;
+      var miss = srcNames.filter(function (k, i) { return !res[i]; });
+      set("src", n === srcNames.length ? "ok" : "bad", n + " of " + srcNames.length + " exact match" + (miss.length ? " · not: " + miss.join(", ") : ""));
+    });
+    var p;
+    try { p = await provider(); } catch (e) {
+      Object.keys(rows).forEach(function (k) { if (k !== "src") set(k, "bad", "skipped: no RPC"); });
+      set("rpc", "bad", "your network blocks rpc.mainnet.chain.robinhood.com");
+      $("#live-when").textContent = "RPC blocked on this network: try another network or a VPN";
+      btn.disabled = false; btn.textContent = "Run again"; return;
+    }
     try {
-      var p = await provider();
       var cid = (await p.getNetwork()).chainId;
       set("rpc", cid === 4663n ? "ok" : "bad", "chain " + cid + " · block " + (await p.getBlockNumber()).toLocaleString("en-US"));
 
@@ -81,14 +96,6 @@
       var rcode = codes[names.indexOf("researchVault")].toLowerCase();
       var isClone = rcode === "0x363d3d373d3d3d363d73" + impl + "5af43d82803e903d91602b57fd5bf3";
       set("clone", isClone ? "ok" : "bad", isClone ? "EIP-1167 clone → " + short(C.vaultImplementation) : "unexpected code");
-
-      Promise.all(srcNames.map(function (k) {
-        return fetch("https://sourcify.dev/server/v2/contract/4663/" + C[k]).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.match === "exact_match"; }).catch(function () { return false; });
-      })).then(function (res) {
-        var n = res.filter(Boolean).length;
-        var miss = srcNames.filter(function (k, i) { return !res[i]; });
-        set("src", n === srcNames.length ? "ok" : "bad", n + " of " + srcNames.length + " exact match" + (miss.length ? " · not: " + miss.join(", ") : ""));
-      });
 
       var A = window.WARD_ABI;
       var factory = new ethers.Contract(C.factory, A.WardFactory, p);
@@ -111,8 +118,8 @@
       }
       $("#live-when").textContent = "checked " + new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
     } catch (e) {
-      Object.keys(rows).forEach(function (k) { if (rows[k].classList.contains("run")) set(k, "bad", "could not reach the chain"); });
-      $("#live-when").textContent = "RPC unreachable, try again";
+      Object.keys(rows).forEach(function (k) { if (k !== "src" && rows[k].classList.contains("run")) set(k, "bad", "the RPC stopped answering"); });
+      $("#live-when").textContent = "RPC error, try again";
     }
     btn.disabled = false; btn.textContent = "Run again";
   }
